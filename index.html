@@ -9481,7 +9481,7 @@ window.addEventListener('message', function (event) {
   }
 
   AFMP.band = function () { return band; };
-  AFMP.onBand = function (cb) { bandCbs.push(cb); if (band) cb(band); };
+  AFMP.onBand = function (cb) { bandCbs.push(cb); if (band) cb(band); return function () { var i = bandCbs.indexOf(cb); if (i >= 0) bandCbs.splice(i, 1); }; };
 
   /* ------------------------------------------------------------ 6. GO */
   function start() {
@@ -11752,6 +11752,25 @@ const hsv = (h, s, v) => {
 };
 
 
+// A store may stretch this document's iframe to the entire page height.
+// Size the fluid to the host-visible band, not that full iframe viewport.
+function splashSurface(viewport, band, embedded, screenHeight) {
+  const width = Math.max(1, viewport.width || 1);
+  const viewportHeight = Math.max(1, viewport.height || 1);
+  if (!embedded) return {top:0, width, height:viewportHeight, visible:true};
+  const cap = Math.min(viewportHeight, Math.max(240, screenHeight || 1000));
+  if (!band) return {top:0, width, height:cap, visible:true};
+  const visible = Number.isFinite(band.height) && band.height > 0;
+  return {top:Math.max(0, Number.isFinite(band.top) ? band.top : 0), width,
+    height:visible ? Math.max(1, Math.min(band.height, cap)) : cap, visible};
+}
+function splashBufferSize(surface, dpr, limit) {
+  const scale = Math.min(dpr || 1, 2, limit/surface.width, limit/surface.height,
+    Math.sqrt(8000000/(surface.width*surface.height)));
+  return {width:Math.max(1,Math.floor(surface.width*scale)),
+    height:Math.max(1,Math.floor(surface.height*scale))};
+}
+
 const rootRef = {current: document.getElementById('splashCursor')};
 const canvasRef = {current: rootRef.current?.querySelector('canvas')};
 const releaseRef = {current: 0};
@@ -11984,22 +12003,35 @@ function initialize() {
       pair.texelY = 1 / height;
     };
 
+    const textureLimit = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096);
+    const bufferLimit = Math.min(4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096);
+    const embeddedSurface = window.self !== window.top;
+    let surfaceKey = '', surfaceDirty = false, surfaceVisible = true;
+    let removeBandListener = () => {};
     const resolution = base => {
-      const width = gl.drawingBufferWidth;
-      const height = gl.drawingBufferHeight;
+      const width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
       const aspect = Math.max(width, height) / Math.max(1, Math.min(width, height));
-      const short = Math.round(base);
-      const long = Math.round(base * aspect);
-      return width > height ? { width: long, height: short } : { width: short, height: long };
+      const short = Math.round(base), long = Math.round(base * aspect);
+      const w = width > height ? long : short, h = width > height ? short : long;
+      const scale = Math.min(1, textureLimit/Math.max(w,h));
+      return {width:Math.max(2,Math.floor(w*scale)), height:Math.max(2,Math.floor(h*scale))};
     };
-
     const fit = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
-      const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
-      if (canvas.width === width && canvas.height === height) return;
-      canvas.width = width;
-      canvas.height = height;
+      const band = window.AFMP?.band?.() || null;
+      const surface = splashSurface({width:window.innerWidth,height:window.innerHeight},
+        band, embeddedSurface, window.screen?.availHeight);
+      const key = [surface.top,surface.width,surface.height,surface.visible].join(':');
+      if (surfaceKey && key !== surfaceKey) surfaceDirty = true;
+      surfaceKey = key; surfaceVisible = surface.visible;
+      const root = rootRef.current;
+      root.style.top = surface.top + 'px'; root.style.left = '0px';
+      root.style.right = 'auto'; root.style.bottom = 'auto';
+      root.style.width = surface.width + 'px'; root.style.height = surface.height + 'px';
+      root.style.visibility = surface.visible ? 'visible' : 'hidden';
+      const size = splashBufferSize(surface, window.devicePixelRatio, bufferLimit);
+      if (canvas.width !== size.width || canvas.height !== size.height) {
+        canvas.width = size.width; canvas.height = size.height;
+      }
     };
 
     const sizes = () => {
@@ -12328,6 +12360,19 @@ function initialize() {
       const dt = clamp((now - last) / 1000, 0, 1 / 60);
       last = now;
       resize();
+      if (surfaceDirty) {
+        surfaceDirty = false;
+        // Scrolling changes the coordinate frame. Do not connect old/new pointer
+        // positions or stretch the previous viewport's dye across the new one.
+        pointers.clear(); bursts.length = 0; introPointer.ready = false; introStart = -1;
+        targets.forEach(target => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+          gl.viewport(0,0,target.width,target.height);
+          gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+        });
+        clearScreen();
+      }
+      if (!surfaceVisible || document.hidden) { clearScreen(); return; }
       advanceIntro(now);
       if (introPointer.moved) {
         introPointer.moved = false;
@@ -12348,12 +12393,14 @@ function initialize() {
 
     const wake = () => {
       lastActivity = performance.now();
-      if (raf || disposed || lost) return;
+      if (raf || disposed || lost || !surfaceVisible || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
 
     const locate = (clientX, clientY) => {
+      fit();
+      if (!surfaceVisible) return null;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
       const x = (clientX - rect.left) / rect.width;
@@ -12446,6 +12493,7 @@ function initialize() {
     const dispose = () => {
       if (disposed) return;
       disposed = true;
+      removeBandListener();
       cancelAnimationFrame(raf);
       window.removeEventListener('splash-cursor:frame', onFramePointer);
       window.removeEventListener('pointermove', onPointerMove);
@@ -12460,6 +12508,14 @@ function initialize() {
       release();
     };
 
+    if (window.AFMP?.onBand) {
+      removeBandListener = window.AFMP.onBand(() => {
+        if (disposed) return;
+        fit();
+        if (surfaceVisible) wake();
+        else { cancelAnimationFrame(raf); raf = 0; if (ready) clearScreen(); }
+      }) || (() => {});
+    }
     if (ready) resize();
     if (introStart >= 0) wake();
 
