@@ -2934,7 +2934,9 @@ body::after{
    other direction — it read "SHOWN (was hidden). Re-hide with:
    .catalog-section{display:none!important}" — so the convention, the selector and the
    `!important` are all the page's own, not a new mechanism.
-   ⛔ NOTHING IS DELETED. `<section class="catalog-section" id="catalog">` (~:6926) and
+   ⛔ NOTHING IS DELETED. `
+
+<section class="catalog-section" id="catalog">` (~:6926) and
    every card, page and the `#catalogViewport` scroller inside it are untouched and stay
    in the document: removing this one declaration brings the whole section back.
    ⛔ `display: none` also takes it out of layout, so the seam rail
@@ -5677,11 +5679,13 @@ window.addEventListener('message', function (event) {
            the gallery thumbnail and the "More from Mr3D" entry point at that sibling
            product itself, which is a different destination from a version history. This
            was a URL fix on one affordance, not a site-wide slug rename. -->
+      
+      
       <a class="version-badge" href="https://superhivemarket.com/creators/mr3d?ref=473" target="_blank" rel="noopener" title="Open changelog">
         <span class="latest-tag"><span class="latest-dot"></span><span>Latest</span></span>
         <span class="vb-version">v0.9.15</span>
       </a>
-      <a class="vb-changelog" href="https://superhivemarket.com/creators/mr3d?ref=473" target="_blank" rel="noopener">Click for Changelog</a>
+<a class="vb-changelog" href="https://superhivemarket.com/creators/mr3d?ref=473" target="_blank" rel="noopener">Click for Changelog</a>
       <time class="vb-updated" datetime="2026-11-13">Updated Nov 17, 2026</time>
     </div>
 
@@ -5712,16 +5716,16 @@ window.addEventListener('message', function (event) {
 <!-- because the scrollspy highlights left-to-right as you descend.  -->
 <!-- ============================================================ -->
 <nav class="quick-nav" aria-label="Jump to a section">
-  <a href="#workflow">Workflow</a>
+  <a href="#workflow">How It Works</a>
   <a href="#features">Showcase</a>
   <!-- ⛔ DOCUMENT ORDER matters here: the scrollspy walks the list left-to-right as you
        descend, so this pill sits above Support because the section does. -->
   
   <!-- the Human Generator card inside #shapekeys — it sits after Shapekeys for the same reason -->
-  <a href="#character">Character</a>
+  <a href="#included">What’s Included</a>
   <a href="#showcase">Support</a>
   <a href="#pricing">Pricing</a>
-  <a href="#howto">How to</a>
+  
 </nav>
 
 <main id="top">
@@ -6209,7 +6213,6 @@ window.addEventListener('message', function (event) {
             <li><span class="step-num">2</span><span>Choose settings and click Generate Hair.</span></li>
             <li><span class="step-num">3</span><span>Adjust quality and hair physics</span></li>
             <li><span class="step-num">4</span><span>Compare variations side by side</span></li>
-            <li><span class="step-num">5</span><span>Easy to use from day one</span></li>
           </ul>
           <span class="time-chip">Time varies by settings</span>
         </div>
@@ -6239,11 +6242,16 @@ window.addEventListener('message', function (event) {
         <div class="feature-text">
           <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
             <h3 class="feature-title">Turn a reference image into hair cards</h3>
-            <p class="feature-copy">Import a hairstyle reference, choose quality and variations, then generate hair cards inside Blender.</p>
+            <p class="feature-copy">Turn a hairstyle reference into editable 3D hair cards inside Blender. Choose your generation quality and start building a look for your character.</p>
+<p class="feature-copy demo-generation-time"><strong>Demo generation time: 81.8 seconds</strong><br>4 variations · 200 steps. Time varies by GPU and settings.</p>
           </div>
         </div>
         
-      </div>
+      <div class="feature-media" aria-label="Reference to Hair Cards" style="margin:0;aspect-ratio:16/9;">
+  <video muted loop playsinline data-autoplay preload="none" src="https://mr3dpageclips.carrd.co/assets/videos/video66.mp4" aria-label="Reference to Hair Cards" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1"></video>
+  
+</div>
+</div>
 
       <!-- ⛔ The clip that used to belong to the "Easy to Use Addon UI" row, moved here on the
            owner's word (2026-10-01: "remove this … and it's card and put the clip right inside and
@@ -6280,29 +6288,24 @@ window.addEventListener('message', function (event) {
 
     <!-- Row 2: ARKit shape keys. ⛔ `id="features"` used to sit on the wrapper that was here; it
          moved to the new first row. -->
+    
+
+    <!-- Row 3: Side by Side -->
     <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
       <div class="feature-row side-row reveal rev" style="padding:0;">
         <div class="feature-text">
           <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
-            <h3 class="feature-title">Optional Generated Rig</h3>
-            <p class="feature-copy">Enable With Rig? to bind the generated hair to a chain rig.</p>
-          </div>
-        </div>
-        
-      </div>
-    </div>
-
-    <!-- Row 3: Side by Side -->
-    <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
-      <div class="feature-row side-row reveal" style="padding:0;">
-        <div class="feature-text">
-          <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
             <h3 class="feature-title">Compare Hair Variations</h3>
-            <p class="feature-copy">Compare generated variations side by side and choose the result you want to refine.</p>
+            <p class="feature-copy">See your generated hairstyles side by side in the same scene. Compare the shape and silhouette, then refine the version that suits your character best.</p>
+<p class="feature-copy demo-generation-time"><strong>Demo generation time: 160.3 seconds</strong><br>4 variations · 200 steps. Time varies by GPU and settings.</p>
           </div>
         </div>
         
-      </div>
+      <div class="feature-media" aria-label="Generated Hair Variations" style="margin:0;aspect-ratio:16/9;">
+  <video muted loop playsinline data-autoplay preload="none" src="https://mr3dpageclips.carrd.co/assets/videos/video67.mp4" aria-label="Generated Hair Variations" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1"></video>
+  
+</div>
+</div>
     </div>
 
     <!-- Row 4 (new, 2026-10-11) — THE CHARACTER TYPE POPUP, inserted immediately above
@@ -6340,29 +6343,24 @@ window.addEventListener('message', function (event) {
          here down means flipping `rev` on Multiple Variations and the five rows after
          it, which is seven one-word edits — say the word and it is done, but it was NOT done
          unasked because it moves clips the owner did not ask to move. -->
-    <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
-      <div class="feature-row side-row reveal rev" style="padding:0;">
-        <div class="feature-text">
-          <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
-            <h3 class="feature-title">Image Gallery</h3>
-            <p class="feature-copy">Browse references using Blender’s native image gallery and adjust thumbnail sizes.</p>
-          </div>
-        </div>
-        
-      </div>
-    </div>
+    
 
     <!-- Row 5: Generate Variations -->
     <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
       <div class="feature-row side-row reveal" style="padding:0;">
         <div class="feature-text">
           <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
-            <h3 class="feature-title">Multiple Variations</h3>
-            <p class="feature-copy">Generate several hairstyles from a single reference. Variations default to four.</p>
+            <h3 class="feature-title">Full Workflow Demo</h3>
+            <p class="feature-copy">See the process from importing a reference image to generating and comparing 3D hair. Follow the workflow and explore the results directly in Blender.</p>
+<p class="feature-copy demo-generation-time"><strong>Demo generation time: 67.8 seconds</strong><br>4 variations · 200 steps. Time varies by GPU and settings.</p>
           </div>
         </div>
         
-      </div>
+      <div class="feature-media" aria-label="Generation &amp; Results" style="margin:0;aspect-ratio:16/9;">
+  <video muted loop playsinline data-autoplay preload="none" src="https://mr3dpageclips.carrd.co/assets/videos/video68.mp4" aria-label="Generation &amp; Results" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1"></video>
+  
+</div>
+</div>
     </div>
 
     <!-- Row 6: Mocap live controls -->
@@ -6371,29 +6369,23 @@ window.addEventListener('message', function (event) {
         <div class="feature-text">
           <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
             <h3 class="feature-title">Hair Physics Controls</h3>
-            <p class="feature-copy">Tune Strength, Stiffness and Damping for the selected generated rig.</p>
+            <p class="feature-copy">Give rigged hair movement that reacts as you move the rig. Adjust Strength, Stiffness and Damping to control how much the strands follow, sway and settle.</p>
           </div>
         </div>
         
-      </div>
+      <div class="feature-media" aria-label="Hair rig physics demo" style="margin:0;aspect-ratio:16/9;">
+  <video muted loop playsinline data-autoplay preload="none" src="https://mr3dpageclips.carrd.co/assets/videos/video70.mp4" aria-label="Hair rig physics demo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1"></video>
+  
+</div>
+</div>
     </div>
 
     <!-- Row 7: Text + clip inside one main card -->
-    <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
-      <div class="feature-row side-row reveal" style="padding:0;">
-        <div class="feature-text">
-          <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
-            <h3 class="feature-title">Local Image Processing</h3>
-            <p class="feature-copy">Run inference locally with the installed Models &amp; Dependencies package.</p>
-          </div>
-        </div>
-        
-      </div>
-    </div>
+    
 
     <!-- Row 12 -->
     <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
-      <div class="feature-row side-row reveal rev" style="padding:0;">
+      <div class="feature-row side-row reveal" style="padding:0;">
         <div class="feature-text">
           <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
             <!-- Copy and clip rewritten together on the owner's word (2026-09-30: "add this clip
@@ -6406,30 +6398,19 @@ window.addEventListener('message', function (event) {
                  (Mocaps: 1 applied, Follow Playhead, Adjust Mocap's Start Frame). So the row is
                  about LIVE tuning and smoothing, not about a bake/filters list. -->
             <h3 class="feature-title">Clean Topology</h3>
-            <p class="feature-copy">Rebuild compatible results from card data with Clean Topology enabled by default.</p>
+            <p class="feature-copy">Get cleaner, more editable hair cards with Clean Topology enabled by default. Compatible results are rebuilt from the original card data for easier refinement in Blender.</p>
           </div>
         </div>
         
-      </div>
+      <div class="feature-media" aria-label="Clean topology demo" style="margin:0;aspect-ratio:16/9;">
+  <video muted loop playsinline data-autoplay preload="none" src="https://mr3dpageclips.carrd.co/assets/videos/video71.mp4" aria-label="Clean topology demo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1"></video>
+  
+</div>
+</div>
     </div>
 
     <!-- Row 12 -->
-    <div class="quickfog-outer" style="margin-bottom:1rem;padding:.6rem;">
-      <div class="feature-row side-row reveal" style="padding:0;">
-        <div class="feature-text">
-          <div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
-            <!-- Copy rewritten to match the new clip (owner, 2026-10-01: "also match the text with
-                 what's happening in the video"). The old text sold a bake-to-drivers pass; the clip
-                 actually walks the MOCAPS tray — two takes applied at once, a start frame of 360,
-                 Follow Playhead, and the Apply Mocap button — so the row now describes stacking
-                 takes and re-timing them. -->
-            <h3 class="feature-title">Variation Seeds</h3>
-            <p class="feature-copy">Change the seed to explore a different result from the same reference.</p>
-          </div>
-        </div>
-        
-      </div>
-    </div>
+    
 
     <!-- 🗑 ROW HIDDEN (owner, 2026-10-11) — `feat-off` on the wrapper.
          The clip it points at, `assets/videos/live-preview.mp4`, 404s: there is no
@@ -6445,7 +6426,8 @@ window.addEventListener('message', function (event) {
           </div>
         </div>
         
-      </div>
+      
+</div>
     </div>
 
     <!-- 🗑 ROW HIDDEN (owner, 2026-10-11) — `feat-off` on the wrapper, same as the row
@@ -6480,6 +6462,18 @@ window.addEventListener('message', function (event) {
       </div>
     </div>
   
+<div class="quickfog-outer" id="guidance-demo" style="margin-bottom:1rem;padding:.6rem;">
+  <div class="feature-row side-row reveal rev" style="padding:0;">
+    <div class="feature-text"><div class="quickfog-outer" style="padding:.7rem;height:100%;text-align:center;">
+      <h3 class="feature-title">Guidance Demo</h3>
+      <p class="feature-copy">See how a low Guidance value changes the generated result. This demo uses 0.01 to explore alternative shapes from the same reference; your results will vary with the image and settings.</p>
+    </div></div>
+<div class="feature-media" aria-label="Guidance: 0.01" style="margin:0;aspect-ratio:16/9;">
+  <video muted loop playsinline data-autoplay preload="none" src="https://mr3dpageclips.carrd.co/assets/videos/video69.mp4" aria-label="Guidance: 0.01" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1"></video>
+  
+</div>
+  </div>
+</div>
 <div class="sub-divider" style="margin-block:1.5rem;"><span class="seam-label">What is included?</span></div>
     <style>
       #included ol { list-style:none;counter-reset:included-item; }
@@ -6648,7 +6642,7 @@ window.addEventListener('message', function (event) {
               <li>CPU: 64-bit processor</li>
               <li>RAM: Depends on generation settings</li>
               <li>Disk: Allow space for models and the installed runtime</li>
-              <li>GPU: NVIDIA CUDA; tested with 16 GB VRAM</li>
+              <li>GPU: NVIDIA CUDA with at least 8 GB VRAM</li>
             </ul>
           </div>
         </div>
@@ -6671,7 +6665,7 @@ window.addEventListener('message', function (event) {
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
         </button>
         <div class="acc-body">
-          <div class="acc-inner">While No Rigged Characters are supported only Characters with ARkit Installation are but if your character has Facial rig you can use <a class="prod-link" href="https://superhivemarket.com/products/faceit?ref=473" target="_blank" rel="noopener noreferrer">Dependencies</a> Addon for creating ARkit Installation (Installation Take 10 to 15 mins) or with any other addon or your choose then you can start Generating MoCap in Seconds</div>
+          <div class="acc-inner">It generates stylized 3D hair cards from a reference image, with an optional hair rig. Results are editable in Blender; the shape and hidden areas may differ from the reference.</div>
         </div>
       </div>
 
@@ -6831,72 +6825,15 @@ window.addEventListener('message', function (event) {
 <!-- below for real tutorials. Section id="#howto" is the quick-nav -->
 <!-- target, so keep the id if you rename anything else.            -->
 <!-- ============================================================ -->
-<section class="section" id="howto" style="padding-top:0;">
-  <span class="seam-label">How to</span>
-  <div class="container">
-    <div class="section-head reveal" style="text-align:center;">
-      <span class="section-kicker" style="justify-content:center;">Tutorials</span>
-      <h2 class="section-title">How to use Image to Hair</h2>
-    </div>
 
-    <div class="support-grid reveal" style="grid-template-columns:minmax(0,1fr)!important;max-width:760px!important;width:100%;margin-inline:auto;">
-      <div class="support-card" style="text-align:center;">
-        <div class="support-card-top" style="justify-content:center;">
-          <span class="support-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" style="width:36px;height:36px;" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8Z"/><path fill="#fff" d="m9.6 15.6 6.3-3.6-6.3-3.6Z"/></svg>
-          </span>
-          <span class="support-tag">Coming soon</span>
-        </div>
-        <h3>Full tutorials &amp; workflow guides are in the making</h3>
-        <iframe
-          src="https://www.youtube-nocookie.com/embed/q7EHeK54vN8?rel=0&amp;enablejsapi=1"
-          title="Image to Hair video — How To"
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-          style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:12px;margin-top:1.25rem;"
-        ></iframe>
-      </div>
-    </div>
-    <div class="support-grid" hidden style="display:none!important;">
-      <div class="support-card">
-        <div class="support-card-top">
-          <span class="support-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          </span>
-          <span class="support-tag">Coming soon</span>
-        </div>
-        <h3>Install the Extension &amp; Dependencies</h3>
-        <p>Install the extension ZIP. Extract both dependency RAR parts together, select the folder in Preferences and click Install Dependencies.</p>
-      </div>
-
-      <div class="support-card">
-        <div class="support-card-top">
-          <span class="support-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m22 8-7 4 7 4V8Z"/></svg>
-          </span>
-          <span class="support-tag">Coming soon</span>
-        </div>
-        <h3>Import a Reference Image</h3>
-        <p>Import the reference image you want to use and select it from the thumbnail gallery.</p>
-      </div>
-
-      <div class="support-card">
-        <div class="support-card-top">
-          <span class="support-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 16 10 5 10-5"/></svg>
-          </span>
-          <span class="support-tag">Coming soon</span>
-        </div>
-        <h3>Generate, Compare &amp; Refine</h3>
-        <p>Generate hair variations, compare the results and adjust subdivision or physics on the selected hair.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- ============================================================ -->
 <!-- CHANGELOG — expandable version history -->
+<!-- ============================================================ -->
+
+
+<!-- ============================================================ -->
+<!-- FULL CATALOG — 4-col × 2-row paginated grid, end of page     -->
 <!-- ============================================================ -->
 <section class="section" id="changelog" style="padding-top:0;">
   <span class="seam-label">Changelog</span>
@@ -6908,23 +6845,7 @@ window.addEventListener('message', function (event) {
     </div>
 
     <div class="accordion reveal">
-      <div class="acc-item open">
-        <button class="acc-head" aria-expanded="true">
-          <span>v0.9.15<span class="ver-date">Latest · <time datetime="2026-11-13">13 November 2026</time></span></span>
-          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-        </button>
-        <div class="acc-body">
-          <div class="acc-inner">
-            <ul>
-              <li>Tested in Blender 5.2.3.</li>
-              <li>Added quality, variation, seed and guidance controls.</li>
-              <li>Improved spring response during timeline playback.</li>
-              <li>Added Hair Physics controls and add/remove physics buttons.</li>
-              <li>Fixed several minor UI issues.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      
       <div class="acc-item">
         <button class="acc-head" aria-expanded="false">
           <span>v1.0.0<span class="ver-date">10 October 2026</span></span>
@@ -6935,9 +6856,9 @@ window.addEventListener('message', function (event) {
             <ul>
               <li>Initial public release of Image to Hair.</li>
               <li>Generate stylized hair cards from a single reference image in Blender.</li>
-              <li>Includes an image gallery, multiple variations and an optional generated rig.</li>
-              <li>Includes Strength, Stiffness and Damping controls saved on each rig.</li>
-              <li>Supports subdivision and topology cleanup for compatible generated hair.</li>
+              
+              
+              
               <li>Ships as a Blender extension with a separate Models &amp; Dependencies package for Windows.</li>
             </ul>
           </div>
@@ -6947,9 +6868,6 @@ window.addEventListener('message', function (event) {
   </div>
 </section>
 
-<!-- ============================================================ -->
-<!-- FULL CATALOG — 4-col × 2-row paginated grid, end of page     -->
-<!-- ============================================================ -->
 <section class="catalog-section" id="catalog" aria-label="Complete product catalog">
   <span class="seam-label">Full Catalog</span>
   <div class="container">
