@@ -12470,10 +12470,14 @@ window.addEventListener('pagehide', () => { cleanup?.(); themeObserver.disconnec
     if (a.hasAttribute("data-rest-tab")) a.removeAttribute("tabindex"); if (a.hasAttribute("data-rest-role")) a.removeAttribute("role");
     ["data-rest", "data-rest-act", "data-rest-tab", "data-rest-role"].forEach(function (n) { a.removeAttribute(n); });
   }
+  /* the strip of products is a frame of the same site: its tile of this product rests too, its other tiles stay */
+  function docs() { var d = [document]; [].forEach.call(document.querySelectorAll("iframe"), function (f) { try { if (f.contentDocument && f.contentDocument.body) { d.push(f.contentDocument); hook(f.contentWindow); } } catch (e) {} }); return d; }
+  function hook(w) { if (w.__linkRest) return; w.__linkRest = 1; w.addEventListener("click", click); w.addEventListener("auxclick", click); }
+  function each(s, f) { docs().forEach(function (d) { [].forEach.call(d.querySelectorAll(s), f); }); }
   function sync() {
     clearTimeout(timer); var left = until - Date.now();
-    if (left > 0) { document.querySelectorAll("a[href],a[data-href],a[data-ref]").forEach(off); timer = setTimeout(sync, left + 30); }
-    else document.querySelectorAll("[data-rest-href],[data-rest-data-href],[data-rest-data-ref]").forEach(on);
+    if (left > 0) { each("a[href],a[data-href],a[data-ref]", off); timer = setTimeout(sync, left + 30); }
+    else each("[data-rest-href],[data-rest-data-href],[data-rest-data-ref]", on);
   }
   function start() { until = Date.now() + WAIT; try { localStorage.setItem(KEY, String(until)); } catch (e) {} sync(); }
   window.linkRest = start;   // for the coupon: it goes to the store by itself, a moment after the click
@@ -12486,6 +12490,7 @@ window.addEventListener('pagehide', () => { cleanup?.(); themeObserver.disconnec
   }
   window.addEventListener("click", click); window.addEventListener("auxclick", click);
   window.addEventListener("keydown", function (e) { var a = e.target; if ((e.key === "Enter" || e.key === " ") && a.hasAttribute && a.hasAttribute("data-rest-act")) { e.preventDefault(); a.click(); } });
+  document.addEventListener("load", function (e) { if (e.target.tagName === "IFRAME") again(); }, true);
   function again() { read(); sync(); }
   window.addEventListener("pageshow", again); window.addEventListener("storage", function (e) { if (e.key === KEY) again(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) again(); });
