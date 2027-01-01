@@ -1,87 +1,110 @@
-// Live demo: real hairstyles from Image to Hair, drawn with WebGL. No library.
-// The picture is only drawn while something moves (hand, swing, settling). At rest nothing runs.
-const LOOKS = [['buns', 'Twin buns', '#ff93c2'], ['wavy', 'Wavy', '#58b0ff'], ['short', 'Short', '#ffcb52'], ['bows', 'Bows', '#c79bff'], ['long', 'Long', '#ff8d61'], ['wings', 'Winged', '#7f9bff']];
-const DYES = [['Pink', '#ff93c2'], ['Blue', '#58b0ff'], ['Gold', '#ffcb52'], ['Violet', '#c79bff'], ['Copper', '#ff8d61'], ['Mint', '#63e6bd'], ['Silver', '#dfe5f3']];
+// Live demo: real hairstyles from Image to Hair with their real hair rigs and the addon's own physics (springs.js), drawn with WebGL 2. No library.
+// Dragging moves the hair like G in Blender, that is what makes it swing. Turning the view does not. At rest nothing is calculated or drawn.
+import { SpringMotion, inverse } from './springs.js?v=b6c60b35';
+const LOOKS = [['buns', 'Twin buns', 0], ['wavy', 'Wavy', 1], ['short', 'Short', 2], ['bows', 'Bows', 3], ['long', 'Long', 4], ['wings', 'Winged', 5]];
+/* name, color of the page, color of the hair (linear, as in the turning clips) */
+const DYES = [['Pink', '#ff93c2', [.72, .22, .42]], ['Blue', '#58b0ff', [.012, .19, .62]], ['Gold', '#ffcb52', [.8, .52, .1]], ['Violet', '#c79bff', [.62, .26, .62]], ['Copper', '#ff8d61', [.42, .1, .05]], ['Indigo', '#8fa2ff', [.1, .16, .72]], ['No color, as it comes', '#dfe5f3', [.4, .4, .4]]];
+const SKIN = `in vec3 p; in uvec2 b; in float w; uniform highp sampler2D bones; uniform mat3 view; uniform vec3 at;
+mat4x3 bone(uint i){ int y = int(i); return transpose(mat3x4(texelFetch(bones, ivec2(0, y), 0), texelFetch(bones, ivec2(1, y), 0), texelFetch(bones, ivec2(2, y), 0))); }
+mat4x3 skin(){ return bone(b.x)*w + bone(b.y)*(1. - w); }`;
 const VS = `#version 300 es
-in vec3 p; in vec3 n; in vec3 t; in float d; uniform vec4 lag; uniform vec2 turn; uniform float aspect, lift, zoom, off; out vec3 N, T, P; out float D;
-vec3 ry(vec3 v, float a){ float s = sin(a), c = cos(a); return vec3(c*v.x + s*v.z, v.y, c*v.z - s*v.x); }
-vec3 rx(vec3 v, float a){ float s = sin(a), c = cos(a); return vec3(v.x, c*v.y - s*v.z, s*v.y + c*v.z); }
-void main(){
-  float w = smoothstep(.0, .9, d), a = lag.x*w*1.15 + lag.y*w*w*1.3, b = lag.z*w*.8 + lag.w*w*w;      // the further from the root, the later it follows
-  float out_ = min(1.6, abs(lag.x) + abs(lag.y))*w*w*.34;                                                // fast turns lift the tips
-  vec3 q = p; q.xz *= 1. + out_*1.3; q.y += out_*.32; q = ry(q, a); q = rx(q, b);
-  N = rx(ry(rx(ry(n, a), b), turn.x), turn.y); T = rx(ry(rx(ry(t, a), b), turn.x), turn.y); q = rx(ry(q, turn.x), turn.y); P = q; D = d;
-  float z = 3.4 - q.z; gl_Position = vec4(q.x*zoom/aspect, (q.y - off)*zoom, (z - 2.)*1.2 - lift*z*.0016, z); }`;
+precision highp float; ${SKIN} in vec3 n; in vec2 ao; uniform float aspect, zoom; uniform vec2 off; uniform mat4 sun; flat out vec3 N; out vec3 P, L; out vec2 A;
+void main(){ mat4x3 m = skin(); vec3 q = view*(m*vec4(p*1.02396875, 1.) + at); N = view*(mat3(m)*n); P = q; A = ao; vec4 l = sun*vec4(q + normalize(N)*.004, 1.); L = l.xyz*.5 + .5;
+  float z = 4. - q.z; gl_Position = vec4((q.x + off.x)*zoom/aspect, (q.y + off.y)*zoom, ((z - 1.6)/4.8*2. - 1.)*z, z); }`;
 const FS = `#version 300 es
-precision highp float; in vec3 N, T, P; in float D; uniform vec3 dye; uniform float line, quads; out vec4 o;
+precision highp float; precision highp sampler2DShadow; flat in vec3 N; in vec3 P, L; in vec2 A; uniform vec3 dye; uniform sampler2DShadow dark; out vec4 o;
+vec3 sunlight(vec3 l, vec3 c, float s, vec3 n, vec3 v){ float d = max(dot(n, l), 0.); if (d <= 0.) return vec3(0.); vec3 h = normalize(l + v); float nh = max(dot(n, h), 0.), nv = max(dot(n, v), .05), a = .03112, t = nh*nh*(a - 1.) + 1., g = .25/(mix(nv, 1., .25)*mix(d, 1., .25)), f = .04 + .96*pow(1. - max(dot(h, v), 0.), 5.); return (dye + vec3(a/(t*t)*g*f))*c*(d*s*.3183); }
 void main(){
-  if (line > .5) { o = vec4(mix(dye, vec3(1.), .25), 1.); return; }
-  vec3 V = normalize(vec3(0., 0., 3.4) - P), n = normalize(N); if (dot(n, V) < 0.) n = -n; vec3 t = normalize(T), L = normalize(vec3(-.55, .8, .75)), R = normalize(vec3(.8, .35, -.5));
-  float inside = smoothstep(.12, -.35, dot(n, normalize(P + vec3(0., .12, 0.))));                          // the inner side of the hair gets less light
-  float k = pow(max(dot(n, L), 0.), 1.15)*.9 + .16 + .12*n.y; vec3 H = normalize(L + V); vec3 t1 = normalize(t + n*.12); float th = dot(t1, H), s = pow(sqrt(max(0., 1. - th*th)), 70.)*max(dot(n, L), 0.);
-  float rim = pow(1. - max(dot(n, V), 0.), 3.)*max(dot(n, R)*.6 + .5, 0.);
-  vec3 base = pow(dye, vec3(2.2)), deep = base*base*.28 + base*.035; vec3 c = mix(deep, base*1.12, clamp(k*(1. - .86*inside), 0., 1.));
-  c += (base*.75 + .25)*s*.7*(1. - inside) + mix(base, vec3(1.), .2)*rim*.3*(1. - .8*inside); if (quads > .5) { float g = dot(c, vec3(.3, .5, .2)); c = mix(vec3(g*.35), base*.2, .4); }
-  o = vec4(pow(c, vec3(1./2.2)), 1.); }`;
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const base = new URL('./', import.meta.url), files = {"buns":"buns.bin?v=10ab20c5","wavy":"wavy.bin?v=755cbaeb","short":"short.bin?v=76f7e86e","bows":"bows.bin?v=1957e7b8","long":"long.bin?v=3f8ae6a5","wings":"wings.bin?v=b97832ba"}, thumbs = {"buns":"buns.webp?v=0c172a68","wavy":"wavy.webp?v=7d2dae25","short":"short.webp?v=b554f642","bows":"bows.webp?v=c5dd2b03","long":"long.webp?v=ef35d4db","wings":"wings.webp?v=68113e83"};
+  vec3 v = normalize(vec3(0., 0., 4.) - P), n = normalize(N); float ao = A.x; if (dot(n, v) < 0.) { n = -n; ao = A.y; } ao = pow(ao, 1.25);
+  float s = 0.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) s += texture(dark, vec3(L.xy + vec2(x, y)*.00085, L.z - .0016)); s /= 9.;
+  vec3 c = sunlight(vec3(.439, .643, .627), vec3(3.5), s*mix(.45, 1., ao), n, v) + sunlight(vec3(-.557, .5, -.663), vec3(1.1, 1.76, 2.2), ao, n, v) + sunlight(vec3(-.74, .259, .621), vec3(.95, 1.1, 1.25), ao, n, v) + sunlight(vec3(0., .1, .995), vec3(.5, .56, .62), ao, n, v) + dye*vec3(.05, .06, .09)*ao;
+  c = clamp(c, 0., 1.); o = vec4(mix(c*12.92, 1.055*pow(c, vec3(1./2.4)) - .055, step(.0031308, c)), 1.); }`;
+const SVS = `#version 300 es
+precision highp float; ${SKIN} uniform mat4 sun; void main(){ gl_Position = sun*vec4(view*(skin()*vec4(p*1.02396875, 1.) + at), 1.); }`;
+/* the lines have a shader of their own: together with flat shading some browsers draw them as triangles */
+const LVS = `#version 300 es
+precision highp float; ${SKIN} uniform float aspect, zoom; uniform vec2 off; void main(){ vec3 q = view*(skin()*vec4(p*1.02396875, 1.) + at); float z = 4. - q.z; gl_Position = vec4((q.x + off.x)*zoom/aspect, (q.y + off.y)*zoom, ((z - 1.6)/4.8*2. - 1.)*z - .006, z); }`;
+const LFS = `#version 300 es
+precision mediump float; out vec4 o; void main(){ o = vec4(0., 0., 0., .7); }`;
+const SFS = `#version 300 es
+void main(){}`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), base = new URL('./', import.meta.url), files = {"buns":"buns.bin?v=4d93970f","wavy":"wavy.bin?v=210bcebb","short":"short.bin?v=973cd8c5","bows":"bows.bin?v=7835d654","long":"long.bin?v=7ac4006d","wings":"wings.bin?v=608e53f5"}, thumbs = {"buns":"buns.webp?v=1a904efc","wavy":"wavy.webp?v=59f2d880","short":"short.webp?v=7db94d38","bows":"bows.webp?v=c6254c08","long":"long.webp?v=820fc3dc","wings":"wings.webp?v=7523f3ea"}, SH = 1536;
 
 export async function start(host, { calm, root }) {
-  host.innerHTML = `<canvas class="stage" tabindex="0" role="img" aria-label="A generated hairstyle in 3D. Drag or use the arrow keys to turn it."></canvas><div class="tip">Drag to turn, let go to see it swing</div>
+  host.innerHTML = `<canvas class="stage" tabindex="0" role="img" aria-label="A generated hairstyle in 3D. Drag it or use the arrow keys to move it, the strands follow."></canvas><div class="tip">Grab the hair and move it</div>
   <div class="looks" role="group" aria-label="Hairstyle">${LOOKS.map(l => `<button type="button" title="${l[1]}" aria-label="${l[1]}"><img src="${new URL(thumbs[l[0]], base)}" alt="" width="68" height="68"></button>`).join('')}</div>
   <div class="side" role="group" aria-label="Color">${DYES.map(d => `<button type="button" class="dye" style="--c:${d[1]}" title="${d[0]}" aria-label="${d[0]}"></button>`).join('')}</div>
   <div class="ctl">${[['Strength', 1, 1], ['Stiffness', 2, .69], ['Damping', 1, .33]].map(c => `<label><span>${c[0]}<output>${c[2].toFixed(2)}</output></span><input type="range" min="0" max="${c[1]}" step="0.01" value="${c[2]}"></label>`).join('')}
-  <div class="acts"><button type="button" class="swing">Swing it</button><button type="button" class="quad" aria-pressed="false">Show quads</button></div></div>`;
-  const cv = host.querySelector('canvas'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false }); if (!gl) throw new Error('no WebGL2');
-  const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
-  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); ['p', 'n', 't', 'd'].forEach((a, i) => gl.bindAttribLocation(pr, i, a)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-  gl.useProgram(pr); const U = {}; for (const u of ['lag', 'turn', 'aspect', 'lift', 'zoom', 'off', 'dye', 'line', 'quads']) U[u] = gl.getUniformLocation(pr, u); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+  <div class="acts"><span class="seg" role="group" aria-label="What dragging does"><button type="button" class="mv" aria-pressed="true">Move hair</button><button type="button" class="tn" aria-pressed="false">Turn view</button></span><button type="button" class="swing">Shake it</button><button type="button" class="quad" aria-pressed="false">Show quads</button></div></div>`;
+  const cv = host.querySelector('canvas'), gl = cv.getContext('webgl2', { antialias: true, alpha: true }); if (!gl) throw new Error('no WebGL2');
+  const prog = (v, f) => { const q = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(q, x); } ['p', 'b', 'w', 'ao', 'n'].forEach((a, i) => gl.bindAttribLocation(q, i, a)); gl.linkProgram(q); if (!gl.getProgramParameter(q, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q)); const u = {}; for (let i = 0, n = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(q, i).name; u[k] = gl.getUniformLocation(q, k); } return { q, u }; };
+  const main = prog(VS, FS), shade = prog(SVS, SFS), wire = prog(LVS, LFS); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  const dt = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, dt); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SH, SH); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dt, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
   const meshes = {};
   async function mesh(k) {
-    if (meshes[k]) return meshes[k]; const r = await fetch(new URL(files[k], base)); if (!r.ok) throw new Error('mesh ' + r.status); const b = await r.arrayBuffer(), [nv, nf] = new Uint32Array(b, 0, 2); let o = 8 + nv * 13; o += o % 2;
-    const q = new Uint16Array(b, o, nf * 4), tri = new Uint16Array(nf * 6), ed = new Uint16Array(nf * 8); let e = 0, i = 0; const had = new Set();
-    for (let f = 0; f < nf * 4; f += 4) { const v = [q[f], q[f + 1], q[f + 2], q[f + 3]]; tri[i++] = v[0]; tri[i++] = v[1]; tri[i++] = v[2]; if (v[2] !== v[3]) { tri[i++] = v[0]; tri[i++] = v[2]; tri[i++] = v[3]; }
-      for (let j = 0; j < 4; j++) { const a = v[j], c = v[(j + 1) % 4]; if (a === c) continue; const id = a < c ? a * 65536 + c : c * 65536 + a; if (!had.has(id)) { had.add(id); ed[e++] = a; ed[e++] = c; } } }
-    const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(), lb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(b, 8, nv * 13), gl.STATIC_DRAW);
-    gl.vertexAttribPointer(0, 3, gl.SHORT, true, 6, 0); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 3, nv * 6); gl.vertexAttribPointer(2, 3, gl.BYTE, true, 3, nv * 9); gl.vertexAttribPointer(3, 1, gl.UNSIGNED_BYTE, true, 1, nv * 12); for (let a = 0; a < 4; a++) gl.enableVertexAttribArray(a);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tri.subarray(0, i), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ed.subarray(0, e), gl.STATIC_DRAW); gl.bindVertexArray(null);
-    return meshes[k] = { vao, ib, lb, tris: i, lines: e };
+    if (meshes[k]) return meshes[k]; const r = await fetch(new URL(files[k], base)); if (!r.ok) throw new Error('mesh ' + r.status); const B = await r.arrayBuffer(), jl = new Uint32Array(B, 0, 1)[0], J = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 4, jl))), nv = J.v, nf = J.f; let o = 4 + jl;
+    const pos = new Int16Array(B, o, nv * 3); o += nv * 6; const bi = new Uint8Array(B, o, nv * 2); o += nv * 2; const bw = new Uint8Array(B, o, nv); o += nv; const ao = new Uint8Array(B, o, nv * 2); o += nv * 2; o += (4 - o % 4) % 4; const Q = new Uint16Array(B, o, nf * 4);
+    /* every face gets its own corners: flat shading, as in Blender */
+    const data = new ArrayBuffer(nf * 4 * 16), i16 = new Int16Array(data), u8 = new Uint8Array(data), i8 = new Int8Array(data), tri = new Uint32Array(nf * 6), ed = new Uint32Array(nf * 8), had = new Set(); let t = 0, e = 0;
+    for (let f = 0; f < nf; f++) {
+      const v = [Q[f * 4], Q[f * 4 + 1], Q[f * 4 + 2], Q[f * 4 + 3]], g = (a, c) => pos[v[a] * 3 + c], d1 = [0, 1, 2].map(c => g(2, c) - g(0, c)), d2 = [0, 1, 2].map(c => g(3, c) - g(1, c)), n = [d1[1] * d2[2] - d1[2] * d2[1], d1[2] * d2[0] - d1[0] * d2[2], d1[0] * d2[1] - d1[1] * d2[0]], l = Math.hypot(...n) || 1, z = f * 4;
+      for (let c = 0; c < 4; c++) { const s = v[c], y = (z + c) * 16; i16[y / 2] = pos[s * 3]; i16[y / 2 + 1] = pos[s * 3 + 1]; i16[y / 2 + 2] = pos[s * 3 + 2]; u8[y + 6] = bi[s * 2]; u8[y + 7] = bi[s * 2 + 1]; u8[y + 8] = bw[s]; u8[y + 9] = ao[s * 2]; u8[y + 10] = ao[s * 2 + 1]; for (let a = 0; a < 3; a++) i8[y + 11 + a] = Math.round(n[a] / l * 127); }
+      tri[t++] = z; tri[t++] = z + 1; tri[t++] = z + 2; if (v[2] !== v[3]) { tri[t++] = z; tri[t++] = z + 2; tri[t++] = z + 3; }
+      for (let c = 0; c < 4; c++) { const a = v[c], q = v[(c + 1) % 4]; if (a === q) continue; const id = a < q ? a * 65536 + q : q * 65536 + a; if (!had.has(id)) { had.add(id); ed[e++] = z + c; ed[e++] = z + (c + 1) % 4; } }
+    }
+    const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(), lb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.vertexAttribPointer(0, 3, gl.SHORT, true, 16, 0); gl.vertexAttribIPointer(1, 2, gl.UNSIGNED_BYTE, 16, 6); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 16, 8); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, true, 16, 9); gl.vertexAttribPointer(4, 3, gl.BYTE, true, 16, 11); for (let a = 0; a < 5; a++) gl.enableVertexAttribArray(a);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tri.subarray(0, t), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ed.subarray(0, e), gl.STATIC_DRAW); gl.bindVertexArray(null);
+    const nb = J.bones.length, bt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, bt); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 3, nb); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    return meshes[k] = { vao, ib, lb, bt, nb, tris: t, lines: e, bones: J.bones, inv: J.bones.map(b => inverse(b[4])), skin: new Float32Array(nb * 12) };
   }
 
-  /* hand -> turn; two followers in a row per axis, like a strand: the middle follows the head, the tip follows the middle */
-  const S = { m: null, yaw: -.35, pitch: .05, vy: 0, vp: 0, hold: false, quads: false, dye: hex(LOOKS[0][2]), to: hex(LOOKS[0][2]), str: 1, sti: .69, dam: .33, a: [0, 0, 0, 0], v: [0, 0, 0, 0], swing: 0 };
-  S.a = [S.yaw, S.yaw, S.pitch, S.pitch]; let raf = 0, was = 0, W = 0, H = 0, on = true;
-  function step(h) {
-    if (S.swing > 0) { S.swing -= h; S.yaw = S.mid + Math.sin((1.5 - Math.max(0, S.swing)) * Math.PI * 2 / .75) * .62 * Math.min(1, S.swing * 2); }
-    else if (!S.hold) { S.yaw += S.vy * h; S.pitch += S.vp * h; const f = Math.exp(-h * 3.2); S.vy *= f; S.vp *= f; S.pitch = clamp(S.pitch, -.55, .6); }
-    const k = 10 + S.sti * 85, c = 2 * Math.sqrt(k) * (.05 + S.dam * .8);
-    for (const [i, goal] of [[0, S.yaw], [1, S.a[0]], [2, S.pitch], [3, S.a[2]]]) { const kk = i % 2 ? k * .7 : k; S.v[i] += ((goal - S.a[i]) * kk - S.v[i] * c) * h; S.a[i] += S.v[i] * h; }
-  }
+  const S = { m: null, mo: null, was: null, at: [0, 0, 0], goal: null, yaw: -.35, pitch: .06, vy: 0, vp: 0, hold: '', turn: false, quads: false, dye: DYES[0][2].slice(), to: DYES[0][2], o: { strength: 1, stiffness: .69, damping: .33 }, shake: 0, left: 0 };
+  let raf = 0, was = 0, W = 0, H = 0, on = true, rest = true;
+  const view = () => { const a = Math.sin(S.yaw), b = Math.cos(S.yaw), c = Math.sin(S.pitch), d = Math.cos(S.pitch); return [[b, -a, 0], [c * a, c * b, d], [-d * a, -d * b, c]]; };   // rows: right, up, to the eye
+  const sun = (() => { const z = [.439, .643, .627], x = [.627, 0, -.439].map(v => v / Math.hypot(.627, .439)), y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]]; return c => { const r = .92, q = a => a[0] * c[0] + a[1] * c[1] + a[2] * c[2]; return new Float32Array([x[0] / r, y[0] / r, -z[0] / 1.4, 0, x[1] / r, y[1] / r, -z[1] / 1.4, 0, x[2] / r, y[2] / r, -z[2] / 1.4, 0, -q(x) / r, -q(y) / r, q(z) / 1.4, 1]); }; })();
+  const room = () => { const z = W < 560 ? 3.35 : 4.35; return { z, w: 4 * W / H / z, h: 4 / z }; };
+  function tick() { S.was = S.mo.rot; S.mo.update(S.at, S.o); }
   function draw() {
-    gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!S.m) return;
-    const g = x => 1.25 * Math.tanh(x / 1.25) * S.str; gl.uniform4f(U.lag, g(S.a[0] - S.yaw), g(S.a[1] - S.a[0]), g(S.a[2] - S.pitch), g(S.a[3] - S.a[2])); gl.uniform2f(U.turn, S.yaw, S.pitch); gl.uniform1f(U.aspect, W / H); gl.uniform1f(U.zoom, W < 560 ? 3.9 : 5.3); gl.uniform1f(U.off, W < 560 ? .03 : .0); gl.uniform3fv(U.dye, S.dye); gl.uniform1f(U.quads, S.quads ? 1 : 0);
-    gl.bindVertexArray(S.m.vao); gl.uniform1f(U.line, 0); gl.uniform1f(U.lift, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.m.ib); gl.drawElements(gl.TRIANGLES, S.m.tris, gl.UNSIGNED_SHORT, 0);
-    if (S.quads) { gl.uniform1f(U.line, 1); gl.uniform1f(U.lift, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.m.lb); gl.drawElements(gl.LINES, S.m.lines, gl.UNSIGNED_SHORT, 0); }
+    if (!S.m || !W) return; const v = view(), M = new Float32Array([v[0][0], v[1][0], v[2][0], v[0][1], v[1][1], v[2][1], v[0][2], v[1][2], v[2][2]]), c = v.map(r => r[0] * S.at[0] + r[1] * S.at[1] + r[2] * S.at[2]), L = sun(c), g = S.m;
+    SpringMotion.skin(S.mo.bones, S.was && S.mo.ticks ? SpringMotion.between(S.was, S.mo.rot, clamp(S.left * 30, 0, 1)) : S.mo.rot, g.inv, g.skin);
+    gl.bindVertexArray(g.vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.bt); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 3, g.nb, gl.RGBA, gl.FLOAT, g.skin); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SH, SH); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(shade.q); gl.uniform1i(shade.u.bones, 0); gl.uniformMatrix3fv(shade.u.view, false, M); gl.uniform3fv(shade.u.at, S.at); gl.uniformMatrix4fv(shade.u.sun, false, L); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ib); gl.drawElements(gl.TRIANGLES, g.tris, gl.UNSIGNED_INT, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, dt); gl.useProgram(main.q); const u = main.u; gl.uniform1i(u.bones, 0); gl.uniform1i(u.dark, 1); gl.uniformMatrix3fv(u.view, false, M); gl.uniform3fv(u.at, S.at); gl.uniformMatrix4fv(u.sun, false, L); gl.uniform1f(u.aspect, W / H); gl.uniform1f(u.zoom, room().z); gl.uniform2f(u.off, 0, W < 560 ? .0 : .02); gl.uniform3fv(u.dye, S.dye); gl.drawElements(gl.TRIANGLES, g.tris, gl.UNSIGNED_INT, 0);
+    if (S.quads) { gl.enable(gl.BLEND); gl.depthMask(false); const l = wire.u; gl.useProgram(wire.q); gl.uniform1i(l.bones, 0); gl.uniformMatrix3fv(l.view, false, M); gl.uniform3fv(l.at, S.at); gl.uniform1f(l.aspect, W / H); gl.uniform1f(l.zoom, room().z); gl.uniform2f(l.off, 0, W < 560 ? .0 : .02); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.lb); gl.drawElements(gl.LINES, g.lines, gl.UNSIGNED_INT, 0); gl.depthMask(true); }
   }
-  function busy() { return S.hold || S.swing > 0 || Math.abs(S.vy) + Math.abs(S.vp) > .004 || S.v.some(v => Math.abs(v) > .004) || Math.abs(S.a[1] - S.yaw) + Math.abs(S.a[3] - S.pitch) > .002 || S.to.some((c, i) => Math.abs(c - S.dye[i]) > .004); }
-  function frame(t) { raf = 0; if (document.hidden || !on) { was = 0; return; } let h = Math.min(.05, (t - (was || t - 16)) / 1000); was = t; S.dye = S.dye.map((c, i) => c + (S.to[i] - c) * Math.min(1, h * 9)); for (; h > 1e-5; h -= 1 / 120) step(Math.min(h, 1 / 120)); draw(); if (busy()) wake(); else was = 0; }
+  const moving = () => S.hold || S.shake > 0 || S.goal || S.mo && S.mo.ticks || Math.abs(S.vy) + Math.abs(S.vp) > .01 || S.to.some((c, i) => Math.abs(c - S.dye[i]) > .003);
+  function frame(t) {
+    raf = 0; if (document.hidden || !on || !S.m) { was = 0; return; } const h = Math.min(.1, (t - (was || t - 16)) / 1000); was = t;
+    if (S.shake > 0) { S.shake = Math.max(0, S.shake - h); const u = 1.5 - S.shake, a = Math.sin(u * Math.PI * 2 / .75) * .34 * Math.min(1, S.shake / .35), v = view()[0]; S.at = S.mid.map((m, i) => m + v[i] * a); }
+    else if (S.goal) { const f = 1 - Math.exp(-h * 11); S.at = S.at.map((v, i) => v + (S.goal[i] - v) * f); if (S.at.every((v, i) => Math.abs(v - S.goal[i]) < .0008)) { S.at = S.goal; S.goal = null; } }
+    if (S.hold !== 'turn') { S.yaw += S.vy * h; S.pitch = clamp(S.pitch + S.vp * h, -.7, 1.1); const f = Math.exp(-h * 5); S.vy *= f; S.vp *= f; }
+    S.dye = S.dye.map((c, i) => c + (S.to[i] - c) * Math.min(1, h * 10)); S.left += h; while (S.left >= 1 / 30) { S.left -= 1 / 30; tick(); } draw(); if (moving()) wake(); else { was = 0; S.left = 0; S.was = null; draw(); }
+  }
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
-  function size() { const r = cv.getBoundingClientRect(), k = Math.min(1.5, devicePixelRatio || 1); if (!r.width) return; W = r.width; H = r.height; cv.width = Math.round(W * k); cv.height = Math.round(H * k); draw(); }
+  function size() { const r = cv.getBoundingClientRect(), k = clamp((devicePixelRatio || 1) * 1.5, 1.5, 2); if (!r.width) return; W = r.width; H = r.height; cv.width = Math.round(W * k); cv.height = Math.round(H * k); draw(); }
   new ResizeObserver(size).observe(cv); new IntersectionObserver(e => { on = e[e.length - 1].isIntersecting; if (on) wake(); }).observe(cv); document.addEventListener('visibilitychange', () => wake());
 
   const looks = [...host.querySelectorAll('.looks button')], dyes = [...host.querySelectorAll('.dye')]; let asked = 0;
-  function dye(c) { S.to = hex(c); dyes.forEach((b, i) => b.setAttribute('aria-pressed', DYES[i][1] === c)); root.style.setProperty('--hair', c); dispatchEvent(new Event('ih-dye')); if (calm) S.dye = S.to; wake(); }
-  async function look(i, first) { const n = ++asked, m = await mesh(LOOKS[i][0]); if (n !== asked) return; S.m = m; looks.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); dye(LOOKS[i][2]); if (!calm) swing(); }
-  function swing() { S.mid = S.yaw; S.vy = S.vp = 0; S.swing = 1.5; wake(); }
-  looks.forEach((b, i) => b.addEventListener('click', () => look(i).catch(() => {}))); dyes.forEach((b, i) => b.addEventListener('click', () => dye(DYES[i][1])));
-  host.querySelectorAll('.ctl input').forEach((x, i) => x.addEventListener('input', () => { S[['str', 'sti', 'dam'][i]] = +x.value; x.previousElementSibling.querySelector('output').textContent = (+x.value).toFixed(2); wake(); }));
-  host.querySelector('.swing').addEventListener('click', swing); const qb = host.querySelector('.quad'); qb.addEventListener('click', () => { S.quads = !S.quads; qb.setAttribute('aria-pressed', S.quads); wake(); draw(); });
-  let lx = 0, ly = 0, lt = 0;
-  cv.addEventListener('pointerdown', e => { if (e.button) return; cv.setPointerCapture(e.pointerId); S.hold = true; S.swing = 0; S.vy = S.vp = 0; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; host.classList.add('touched'); wake(); });
-  cv.addEventListener('pointermove', e => { if (!S.hold) return; const dx = (e.clientX - lx) * .0085, dy = (e.clientY - ly) * .005, h = Math.max(.004, (e.timeStamp - lt) / 1000); S.yaw += dx; S.pitch = clamp(S.pitch + dy, -.55, .6); S.vy = S.vy * .6 + clamp(dx / h, -9, 9) * .4; S.vp = S.vp * .6 + clamp(dy / h, -4, 4) * .4; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; });
-  const end = e => { if (!S.hold) return; S.hold = false; if (e.timeStamp - lt > 90) S.vy = S.vp = 0; wake(); }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  cv.addEventListener('keydown', e => { const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -1.5], ArrowDown: [0, 1.5] }[e.key]; if (!d) return; e.preventDefault(); S.swing = 0; S.vy = d[0]; S.vp = d[1]; host.classList.add('touched'); wake(); });
+  function dye(i) { S.to = DYES[i][2]; dyes.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); root.style.setProperty('--hair', DYES[i][1]); dispatchEvent(new Event('ih-dye')); if (calm) S.dye = S.to.slice(); wake(); }
+  async function look(i) { const n = ++asked, m = await mesh(LOOKS[i][0]); if (n !== asked) return; S.m = m; S.mo = new SpringMotion(m.bones); S.at = [0, 0, 0]; S.goal = null; S.was = null; S.mo.update(S.at, S.o); looks.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); dye(LOOKS[i][2]); if (!calm) shake(); }
+  function shake() { S.mid = S.goal || S.at.slice(); S.goal = null; S.shake = 1.5; wake(); }
+  function keepIn(a) { const v = view(), r = room(), d = v.map(x => x[0] * a[0] + x[1] * a[1] + x[2] * a[2]); d[0] = clamp(d[0], -Math.max(.05, r.w - .42), Math.max(.05, r.w - .42)); d[1] = clamp(d[1], -Math.max(.05, r.h - .5), Math.max(.05, r.h - .5)); return [0, 1, 2].map(i => v[0][i] * d[0] + v[1][i] * d[1] + v[2][i] * d[2]); }
+  function by(x, y, from) { const v = view(); return keepIn([0, 1, 2].map(i => from[i] + v[0][i] * x + v[1][i] * y)); }
+  looks.forEach((b, i) => b.addEventListener('click', () => look(i).catch(() => {}))); dyes.forEach((b, i) => b.addEventListener('click', () => dye(i)));
+  host.querySelectorAll('.ctl input').forEach((x, i) => x.addEventListener('input', () => { S.o[['strength', 'stiffness', 'damping'][i]] = +x.value; x.previousElementSibling.querySelector('output').textContent = (+x.value).toFixed(2); wake(); }));
+  host.querySelector('.swing').addEventListener('click', shake); const qb = host.querySelector('.quad'); qb.addEventListener('click', () => { S.quads = !S.quads; qb.setAttribute('aria-pressed', S.quads); draw(); });
+  const mv = host.querySelector('.mv'), tn = host.querySelector('.tn'), tip = host.querySelector('.tip'); function mode(t) { S.turn = t; mv.setAttribute('aria-pressed', !t); tn.setAttribute('aria-pressed', t); cv.classList.toggle('turning', t); tip.textContent = t ? 'Drag to look from another side' : 'Grab the hair and move it'; } mv.addEventListener('click', () => mode(false)); tn.addEventListener('click', () => mode(true));
+  let lx = 0, ly = 0, lt = 0, grab = null;
+  cv.addEventListener('pointerdown', e => { if (e.button > 2) return; cv.setPointerCapture(e.pointerId); S.hold = S.turn !== (e.button === 2 || e.button === 1) ? 'turn' : 'move'; S.shake = 0; S.goal = null; S.vy = S.vp = 0; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; grab = S.at.slice(); host.classList.add('touched'); wake(); });
+  cv.addEventListener('pointermove', e => {
+    if (!S.hold) return; if (S.hold === 'move') { const k = 2 * room().h / H; S.at = by((e.clientX - lx) * k, -(e.clientY - ly) * k, grab); return; }   // the hair stays under the pointer, like G
+    const dx = (e.clientX - lx) * .0085, dy = (e.clientY - ly) * .006, h = Math.max(.004, (e.timeStamp - lt) / 1000); S.yaw += dx; S.pitch = clamp(S.pitch + dy, -.7, 1.1); S.vy = S.vy * .6 + clamp(dx / h, -8, 8) * .4; S.vp = S.vp * .6 + clamp(dy / h, -4, 4) * .4; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; });
+  const end = e => { if (!S.hold) return; if (S.hold === 'move' || e.timeStamp - lt > 90) S.vy = S.vp = 0; S.hold = ''; wake(); }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('dblclick', () => { S.goal = [0, 0, 0]; wake(); });
+  cv.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; e.preventDefault(); host.classList.add('touched'); if (S.turn) { S.vy = d[0] * 3; S.vp = -d[1] * 2; } else { S.shake = 0; S.goal = by(d[0] * .22, d[1] * .16, S.goal || S.at); } wake(); });
   cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
-  size(); await look(0, true); host._v = { S, draw, step, size, look, idle: () => !raf };
+  size(); await look(0); host._v = { S, draw, tick, size, look, dye, wake, idle: () => !raf };
 }
