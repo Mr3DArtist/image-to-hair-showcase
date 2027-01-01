@@ -2,6 +2,18 @@
 <html lang="en" class="dark" data-embed-parent-origin="">
 <head>
 <meta charset="UTF-8" />
+<!-- Edit the expiry badge text here. -->
+<meta name="offer-expiry" content="Valid for the first 20 sales" />
+<!-- EDIT OFFER DETAILS HERE: both banners and the price card follow. -->
+<script id="offer-settings" type="application/json">
+{
+  "title": "Limited Time OFFER",
+  "discount": "40% Off",
+  "regularPrice": "$16",
+  "salePrice": "$9.60",
+  "couponCode": "mr3dxmas40"
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Image to Hair, Stylized Hair Generation for Blender</title>
 <meta name="description" content="Generate stylized hair cards from a reference image in Blender, with multiple variations, optional rigs and live hair physics." />
@@ -1995,9 +2007,19 @@ header.site-header {
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .coupon-btn:hover { transform: translateY(-2px); border-color: var(--color-accent); box-shadow: var(--shadow); }
+@keyframes couponSpotlight {
+  0%, 48%, 100% { scale: 1; translate: 0 0; box-shadow: inset 0 0 0 100px transparent, 0 0 0 0 transparent; }
+  16%, 24% { scale: 1.045; translate: 0 -2px; box-shadow: inset 0 0 0 100px rgba(0,123,219,.60), 0 0 0 3px #42ceff, 0 0 20px rgba(34,163,255,.75); }
+  40% { scale: 1; translate: 0 0; box-shadow: inset 0 0 0 100px transparent, 0 0 0 9px rgba(66,206,255,0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offer-band .coupon-wrap > a.coupon-btn { animation: couponSpotlight 2.5s ease-in-out infinite; }
+}
+.coupon-discount { font-weight: 800; color: var(--ink); white-space: nowrap; }
 .coupon-label { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .coupon-code { font-family: 'Outfit', monospace; font-size: 1.15rem; font-weight: 800; letter-spacing: .08em; color: var(--color-tertiary); }
-.coupon-copy { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--bg); background: var(--color-accent); padding: .32rem .75rem; border-radius: 999px; }
+.coupon-copy { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--bg); background: var(--color-accent); padding: .22rem .75rem; border-radius: 999px; }
+.offer-band .coupon-checkout-note { grid-area: note; align-self: end; margin: 0 auto; padding: 0; width: max-content; max-width: 100%; color: var(--ink); font-size: .82rem; line-height: 1.2; text-align: center; }
 .coupon-hint { margin-top: .6rem; font-size: .78rem; color: var(--muted); }
 /* ⛔ THE COUPON CONTROL IS AN ANCHOR NOW, NOT A BUTTON — see the wiring script. It
    keeps `.coupon-btn` and every declaration above; all this adds is the two things an
@@ -2014,12 +2036,6 @@ a.coupon-btn:focus-visible { outline: 2px solid var(--color-accent); outline-off
 .special-offer .coupon-wrap { margin-top: 1.3rem; }
 .special-offer .coupon-btn { border-color: color-mix(in srgb, #0096ff 55%, transparent); }
 .special-offer .coupon-btn:hover { border-color: #0096ff; }
-/* The code is HIDDEN until the visitor clicks Copy, then revealed. It stays in the
-   DOM the whole time so the click can still copy its textContent (same idea as the
-   page's old `.pb-code-text { display:none }`). */
-/* the offer band's coupon behaves EXACTLY like the card's: the code stays hidden
-   until Copy is pressed (the click adds .copied in the page script), and the COPY
-   chip is azure. Same three rules, so the two offers cannot drift apart. */
 .special-offer .coupon-code, .offer-band .coupon-code { display: none; }
 .special-offer .coupon-btn.copied .coupon-code, .offer-band .coupon-btn.copied .coupon-code { display: inline-block; }
 .special-offer .coupon-copy, .offer-band .coupon-copy { background: #0096ff; color: #011a60; }
@@ -2078,7 +2094,7 @@ a.coupon-btn:focus-visible { outline: 2px solid var(--color-accent); outline-off
      character. That is what broke the page at Superhive's 832px column, and the same bug
      bit once before on the phone. Both now read these variables. */
   --band-gutter: clamp(1rem, 3vw, 2.6rem);
-  --band-vpad: .5rem;
+  --band-vpad: .35rem;
   padding: var(--band-vpad) var(--band-gutter);
   border-radius: 20px;
   background:
@@ -2134,7 +2150,8 @@ a.coupon-btn:focus-visible { outline: 2px solid var(--color-accent); outline-off
      BELOW the kicker instead of in the band, leaving it measurably low (75px above the
      copy vs 47px below). It is absolutely positioned at the band's top instead, so it
      reserves no height at all and the copy sits genuinely top-to-bottom centred. */
-  grid-template-areas: "copy mid media";
+  grid-template-areas: "copy mid media" "copy note media";
+  grid-template-rows: 1fr auto;
   align-self: stretch;              /* fill the band's content box, not just shrink-wrap */
   /* ⛔ STRETCH, not center. With `center`, once the band reaches its `min-height: 200px`
      the single row is centred inside it instead of filling, so `align-self: end` on
@@ -2177,6 +2194,7 @@ html.dark .offer-band .so-kicker { color: #fff; }
    "centred" they then asked for was TOP-AND-BOTTOM, i.e. vertical, which is done on
    .ob-inner below. A first pass read it as horizontal and centred both lines on a
    shared centreline; that was reverted. */
+.offer-band a.ob-copy, .offer-band a.ob-media { color: inherit; text-decoration: none; }
 .offer-band .ob-copy { grid-area: copy; min-width: 0; text-align: left;
   /* nudged in off the band's own padding (owner: "move this a bit in" — the
      'Limited Time Discount' / struck-price pair block). ⛔ The two figures are
@@ -2193,7 +2211,7 @@ html.dark .offer-band .so-kicker { color: #fff; }
    and they keep matching if the expiry DATE ever changes length, which a hard-coded
    width would not. */
 .offer-band .ob-mid { grid-area: mid; display: grid; grid-template-columns: 1fr;
-  justify-items: stretch; gap: .35rem; }
+  justify-items: stretch; gap: .2rem; }
 /* the right cell: the demo clip (owner: "should fill the right side"). ⛔ NO background,
    border or shadow — "with transparent background", so there is no tile chrome behind it
    and the band's own gradient shows around it.
@@ -2275,7 +2293,7 @@ html.dark .offer-band .so-kicker { color: #fff; }
      ⛔ The page-wide hover ring is switched off separately, below, because `.so-valid` is in
      the `ringOut` lists (~:3004) and would otherwise still grow an outline on hover. */
   border: 0 !important;
-  padding-top: calc(.35rem + .04em); padding-bottom: calc(.35rem - .04em);
+  padding-top: calc(.22rem + .04em); padding-bottom: calc(.22rem - .04em);
   /* ⛔ was inheriting `text-align: start` from .ob-mid, so this pill's text hugged
      its left edge while the hint above it was centred — the pill and the hint are the
      same 229px width, so the two texts did not line up (owner: "properly align these"). */
@@ -2289,8 +2307,8 @@ html.dark .offer-band .so-kicker { color: #fff; }
 /* width:100% so the button's outline = the column = the "Valid until" pill's outline.
    `display:flex` (not the base inline-flex) + justify-content:center keeps COUPON/COPY
    centred in the now-wider button. */
-.offer-band .coupon-btn { position: relative; overflow: hidden; display: flex; justify-content: center;
-  width: 100%; padding: .35rem 1.4rem; border-color: color-mix(in srgb, #0096ff 55%, transparent); }
+.offer-band .coupon-btn { position: relative; overflow: hidden; display: flex; justify-content: center; flex-wrap: wrap; row-gap: .15rem;
+  width: 100%; padding: .25rem 1.4rem; border-color: color-mix(in srgb, #0096ff 55%, transparent); }
 .offer-band .coupon-btn:hover { border-color: #0096ff; }
 /* ⛔ `letter-spacing` adds a space AFTER the last glyph, so a box that is centred by
    LAYOUT still shows its INK left of centre — by exactly half the letter-spacing.
@@ -2310,7 +2328,7 @@ html.dark .offer-band .so-kicker { color: #fff; }
      ⛔ Padding pulled in HARD at phone widths (owner: "make the banner work with
      phone aspect ratio ... by reduceing inside padding"). 1.7rem of vertical padding
      on a 390px screen is most of a text line, and it is paid TWICE — top and bottom. */
-  .offer-band { --band-gutter: .7rem; --band-vpad: .9rem; }
+  .offer-band { --band-gutter: .7rem; --band-vpad: .6rem; }
   /* ⛔ The three-column split is NOT collapsed here any more. Collapsing at 900px threw
      the owner's layout away on an ordinary laptop-width window — "i don't want this to
      happen it should stay where i ask you to put it". Only the nowrap guards are
@@ -2326,7 +2344,8 @@ html.dark .offer-band .so-kicker { color: #fff; }
 @media (max-width: 640px) {
   .offer-band .ob-inner {
     grid-template-columns: 1fr;
-    grid-template-areas: "kick" "copy" "mid" "media";
+    grid-template-areas: "kick" "copy" "mid" "media" "note";
+    grid-template-rows: auto;
     justify-items: center;
     text-align: center;
     row-gap: .45rem;
@@ -2347,7 +2366,7 @@ html.dark .offer-band .so-kicker { color: #fff; }
   /* margin-right: 0 only — the stacked column centres the clip, so there is no corner to
      reach across for. The bottom offset needs no override any more: it reads
      --band-vpad, which is already .9rem at this width. */
-  .offer-band .ob-media { justify-self: center; margin-right: 0; }
+  .offer-band .ob-media { justify-self: center; margin: 0; }
 }
 
 /* Alpha release promo ticket */
@@ -5557,21 +5576,18 @@ window.addEventListener('message', function (event) {
 <script id="mr3d-products-pointer-bridge">
 (() => {
   const catalogueURL = 'https://mr3dartist.github.io/mr3d-products/';
-  const snapshot = "\u003c!doctype html>\n\u003chtml lang=\"en\">\n\u003chead>\n  \u003cmeta charset=\"utf-8\">\n  \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  \u003ctitle>Mr3D Product Cards\u003c/title>\n  \u003cstyle>\n    * { box-sizing: border-box; }\n    html { color-scheme: only light; }\n    html, body { background: transparent; }\n    body { margin: 0; font-family: system-ui, sans-serif; }\n    main { display: flow-root; padding-inline: clamp(8px, 1.8vw, 24px); }\n    .product-outline {\n      --outline: rgba(55, 201, 255, .7);\n      --strip-padding: clamp(4px, .45vw, 9px);\n      --strip-inset: calc(var(--strip-padding) + 1px);\n      --tile-gap: clamp(3px, .55vw, 11px);\n      --outline-radius: clamp(12px, 1.75vw, 35px);\n      position: relative;\n      margin-block: clamp(16px, 1.15vw, 24px);\n    }\n    .product-outline-shape {\n      position: absolute;\n      inset: 0;\n      width: 100%;\n      height: 100%;\n      overflow: visible;\n      pointer-events: none;\n    }\n    .product-outline-shape use { fill: none; }\n    .product-outline-halo { stroke: #0099ff; stroke-width: 6; opacity: .23; }\n    .product-outline-glow { stroke: #1db1ff; stroke-width: 2.5; opacity: .4; }\n    .product-outline-line { stroke: var(--outline); }\n    .product-slot {\n      position: relative;\n      display: grid;\n      place-items: center;\n      grid-column: 6 / span 2;\n      grid-row: 2;\n      min-width: 0;\n      aspect-ratio: 1;\n      margin-inline: calc(-1 * var(--strip-inset));\n      border: 1px solid transparent;\n      border-top: 0;\n      border-radius: 0 0 var(--outline-radius) var(--outline-radius);\n      padding: var(--strip-padding);\n      container-type: inline-size;\n    }\n    .product-slot .g-thumb { width: 100%; }\n    .product-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }\n    .gallery-track {\n      display: grid;\n      position: relative;\n      grid-template-columns: repeat(12, minmax(0, 1fr));\n      gap: calc(var(--strip-inset) - 1px) var(--tile-gap);\n      list-style: none;\n      margin: 0;\n      padding: var(--strip-inset) var(--strip-inset) 0;\n    }\n    .g-card { grid-column: span 2; container-type: inline-size; }\n    .g-thumb { display: block; color: inherit; }\n    .g-thumb:focus-visible { outline: 2px solid #37c9ff; outline-offset: 2px; }\n    .g-frame {\n      position: relative;\n      display: block;\n      aspect-ratio: 1;\n      overflow: hidden;\n      border-radius: 8.5cqw;\n      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);\n    }\n    .g-ph { display: block; height: 100%; transition: transform .55s ease; }\n    .g-frame::after {\n      content: \"\";\n      position: absolute;\n      inset: 0;\n      border: 1px solid rgba(255, 255, 255, .16);\n      border-radius: inherit;\n      pointer-events: none;\n    }\n    .g-thumb:hover .g-ph { transform: scale(1.08); }\n    .g-ph-tag {\n      position: absolute;\n      right: .35em;\n      bottom: .24em;\n      padding: .28em .45em;\n      border: .06em solid #dadade;\n      border-radius: 1em;\n      background: linear-gradient(140deg, #171717, #3f3f46);\n      color: white;\n      font-size: 6cqw;\n      font-weight: 750;\n      line-height: 1.35;\n      letter-spacing: .035em;\n      text-transform: uppercase;\n    }\n    @media (prefers-reduced-motion: reduce) {\n      .g-ph { transition: none; }\n      .g-thumb:hover .g-ph { transform: none; }\n    }\n  \u003c/style>\n\u003c/head>\n\u003cbody>\n  \u003cmain>\n    \u003cdiv class=\"product-outline\">\n      \u003csvg class=\"product-outline-shape\" aria-hidden=\"true\">\n        \u003cdefs>\n          \u003cpath id=\"mr3d-product-outline\">\u003c/path>\n          \u003cfilter id=\"mr3d-outline-halo\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n            \u003cfeGaussianBlur stdDeviation=\"7\">\u003c/feGaussianBlur>\n          \u003c/filter>\n          \u003cfilter id=\"mr3d-outline-glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n            \u003cfeGaussianBlur stdDeviation=\"2\">\u003c/feGaussianBlur>\n          \u003c/filter>\n        \u003c/defs>\n        \u003cuse href=\"#mr3d-product-outline\" class=\"product-outline-halo\" filter=\"url(#mr3d-outline-halo)\">\u003c/use>\n        \u003cuse href=\"#mr3d-product-outline\" class=\"product-outline-glow\" filter=\"url(#mr3d-outline-glow)\">\u003c/use>\n        \u003cuse href=\"#mr3d-product-outline\" class=\"product-outline-line\">\u003c/use>\n      \u003c/svg>\n      \u003cul class=\"gallery-track\" aria-label=\"More from Mr3D\">\n          \u003cli class=\"g-card\">\n            \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/products/auto-face-mocap-pro?utm_source=ihyt&ref=473&utm_content=strip_afmp\" target=\"_blank\" rel=\"noopener noreferrer\">\n              \u003cspan class=\"g-frame\">\n                \u003cspan class=\"g-ph gp-5\" >\n                  \u003cimg src=\"https://mr3dpageclips.carrd.co/assets/images/image16.jpg?v=a689dffb\" alt=\"Auto Face MoCap Pro\" style=\"width:100%;height:100%;object-fit:cover;display:block;\" />\n                \u003c/span>\n                \u003cspan class=\"g-ph-tag hot\">Flagship\u003c/span>\n              \u003c/span>\n            \u003c/a>\n          \u003c/li>\n          \u003cli class=\"g-card\">\n            \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/products/gobos-master?utm_source=ihyt&ref=473&utm_content=strip_gobos\" target=\"_blank\" rel=\"noopener\">\n              \u003cspan class=\"g-frame\">\n                \u003cspan class=\"g-ph gp-1\" >\n                  \u003cimg src=\"https://mr3d.carrd.co/assets/images/image06.jpg?v=c88b4758\" alt=\"Gobos Master\" style=\"width:100%;height:100%;object-fit:cover;display:block;\" />\n                \u003c/span>\n                \u003cspan class=\"g-ph-tag hot\">Featured\u003c/span>\n              \u003c/span>\n            \u003c/a>\n          \u003c/li>\n          \u003cli class=\"g-card\">\n            \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/products/decalify?utm_source=ihyt&ref=473&utm_content=strip_decalify\" target=\"_blank\" rel=\"noopener\">\n              \u003cspan class=\"g-frame\">\n                \u003cspan class=\"g-ph gp-2\" >\n                  \u003cimg src=\"https://mr3d.carrd.co/assets/images/image07.jpg?v=c88b4758\" alt=\"Decalify\" style=\"width:100%;height:100%;object-fit:cover;display:block;\" />\n                \u003c/span>\n              \u003c/span>\n            \u003c/a>\n          \u003c/li>\n          \u003cli class=\"g-card\">\n            \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/products/true-dark-blender-themes-pack?utm_source=ihyt&ref=473&utm_content=strip_truedark\" target=\"_blank\" rel=\"noopener\">\n              \u003cspan class=\"g-frame\">\n                \u003cspan class=\"g-ph gp-3\" >\n                  \u003cimg src=\"https://mr3d.carrd.co/assets/images/image02.jpg?v=c88b4758\" alt=\"True Dark Themes Pack\" style=\"width:100%;height:100%;object-fit:cover;display:block;\" />\n                \u003c/span>\n              \u003c/span>\n            \u003c/a>\n          \u003c/li>\n          \u003cli class=\"g-card\">\n            \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/products/tabflow?utm_source=ihyt&ref=473&utm_content=strip_tabflow\" target=\"_blank\" rel=\"noopener noreferrer\">\n              \u003cspan class=\"g-frame\">\n                \u003cspan class=\"g-ph gp-6\" >\n                  \u003cimg src=\"https://mr3dpageclips.carrd.co/assets/images/image17.jpg?v=c5be56da\" alt=\"TabFlow\" style=\"width:100%;height:100%;object-fit:cover;display:block;\" />\n                \u003c/span>\n                \u003cspan class=\"g-ph-tag hot\">Time-Saver\u003c/span>\n              \u003c/span>\n            \u003c/a>\n          \u003c/li>\n          \u003cli class=\"g-card\">\n            \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/products/peekaboo?utm_source=ihyt&ref=473&utm_content=strip_peekaboo\" target=\"_blank\" rel=\"noopener noreferrer\">\n          \u003cspan class=\"g-frame\">\n            \u003cspan class=\"g-ph\">\u003cimg src=\"https://mr3dpageclips.carrd.co/assets/images/image22.jpg\" alt=\"Peekaboo\" style=\"width:100%;height:100%;object-fit:cover;display:block;\">\u003c/span>\n          \u003c/span>\n        \u003c/a>\n          \u003c/li>\n        \u003cli class=\"product-slot\">\n\n        \u003ca class=\"g-thumb\" href=\"https://superhivemarket.com/creators/mr3d?utm_source=ihyt&ref=473&utm_content=strip_addons\" target=\"_blank\" rel=\"noopener\">\n              \u003cspan class=\"g-frame\">\n                \u003cspan class=\"g-ph gp-4\" >\n                  \u003cimg src=\"https://mr3d.carrd.co/assets/images/image08.gif?v=c88b4758\" alt=\"Coming Soon\" style=\"width:100%;height:100%;object-fit:cover;display:block;\" />\n                \u003c/span>\n              \u003c/span>\n            \u003c/a>\n        \u003c/li>\n      \u003c/ul>\n    \u003c/div>\n  \u003c/main>\n  \u003cscript>\n    (() => {\n      const strip = document.querySelector('main');\n      const outline = strip.querySelector('.product-outline');\n      const firstTile = outline.querySelector('.g-card');\n      const lowerSlot = outline.querySelector('.product-slot');\n      const path = outline.querySelector('.product-outline-shape path');\n\n      function drawOutline() {\n        const bounds = outline.getBoundingClientRect();\n        const topTile = firstTile.getBoundingClientRect();\n        const lower = lowerSlot.getBoundingClientRect();\n        const left = .5;\n        const top = .5;\n        const right = bounds.width - .5;\n        const bottom = lower.bottom - bounds.top - .5;\n        const shelf = topTile.bottom + (topTile.top - bounds.top) - bounds.top - .5;\n        const slotLeft = lower.left - bounds.left + .5;\n        const slotRight = lower.right - bounds.left - .5;\n        const corner = parseFloat(getComputedStyle(lowerSlot).borderBottomLeftRadius);\n        const radius = Math.min(corner, (slotRight - slotLeft) / 2, (bottom - shelf) / 2, (shelf - top) / 2);\n        if (!(radius > 0)) return;\n\n        const arc = (x, y, sweep = 1) => `A ${radius} ${radius} 0 0 ${sweep} ${x} ${y}`;\n        path.setAttribute('d', [\n          `M ${left + radius} ${top}`, `H ${right - radius}`, arc(right, top + radius),\n          `V ${shelf - radius}`, arc(right - radius, shelf),\n          `H ${slotRight + radius}`, arc(slotRight, shelf + radius, 0),\n          `V ${bottom - radius}`, arc(slotRight - radius, bottom),\n          `H ${slotLeft + radius}`, arc(slotLeft, bottom - radius),\n          `V ${shelf + radius}`, arc(slotLeft - radius, shelf, 0),\n          `H ${left + radius}`, arc(left, shelf - radius),\n          `V ${top + radius}`, arc(left + radius, top), 'Z',\n        ].join(' '));\n      }\n\n      let lastHeight = 0;\n      function update() {\n        drawOutline();\n        const height = Math.ceil(strip.getBoundingClientRect().height);\n        if (window.parent === window || height === lastHeight) return;\n\n        lastHeight = height;\n        window.parent.postMessage({ type: 'mr3d-products:height', height }, '*');\n      }\n      update();\n      const observer = new ResizeObserver(update);\n      observer.observe(strip);\n    })();\n  \u003c/script>\n\u003c/body>\n\u003c/html>\n";
   const relay = "\u003cscript>\n(() => {\n  const send = (phase, event) => parent.postMessage({\n    type: 'mr3d-products:pointer', phase, id: event.pointerId || 0,\n    x: event.clientX / Math.max(1, innerWidth),\n    y: event.clientY / Math.max(1, innerHeight)\n  }, '*');\n  let pending = null, raf = 0;\n  addEventListener('pointermove', event => {\n    pending = event;\n    if (!raf) raf = requestAnimationFrame(() => { raf = 0; send('move', pending); });\n  }, {passive: true});\n  addEventListener('pointerdown', event => send('down', event), {passive: true});\n  addEventListener('pointercancel', event => send('leave', event), {passive: true});\n  addEventListener('pointerup', event => { if (event.pointerType === 'touch') send('leave', event); }, {passive: true});\n  document.documentElement.addEventListener('pointerleave', event => send('leave', event));\n})();\n\u003c/script>";
   function mount() {
     const frame = document.querySelector('iframe.mr3d-products-embed');
     if (!frame) return;
     // Sandbox the copied document; its scripts cannot access the parent DOM.
-    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
     const wrap = html => html.replace(/<head([^>]*)>/i, '<head$1><base href="' + catalogueURL + '">')
       .replace(/<\/body>/i, relay + '</body>');
-    frame.srcdoc = wrap(snapshot);
-    // Refresh from the requested URL when CORS permits; the fallback remains usable offline.
+    // The frame shows the live strip by its src; this copy adds the pointer bridge. If it cannot be read, the live strip stays.
     fetch(catalogueURL, {mode:'cors', credentials:'omit'}).then(response => {
       if (!response.ok) throw new Error('Catalogue unavailable');
       return response.text();
-    }).then(html => { if (html.trim() !== snapshot.trim()) frame.srcdoc = wrap(html); }).catch(() => {});
+    }).then(html => { frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox'); frame.srcdoc = wrap(html); }).catch(() => {});
   }
   window.addEventListener('message', event => {
     const frame = document.querySelector('iframe.mr3d-products-embed');
@@ -5652,7 +5668,7 @@ window.addEventListener('message', function (event) {
            ⚠ `aria-label="Image to Hair home"` still says "home" and is left
            exactly as it was — the owner scoped this to the link. It now announces a
            destination the link no longer has; dropping " home" is a one-word edit. -->
-      <a class="brand" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=intro" target="_blank" rel="noopener noreferrer" aria-label="Image to Hair home">
+      <a class="brand" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=intro" target="_blank" rel="noopener noreferrer" aria-label="Image to Hair home">
         <span class="brand-mark">
           <img src="https://mr3dpageclips.carrd.co/assets/images/image21.png" alt="Image to Hair logo" style="width:auto;height:auto;max-width:44px;max-height:44px;object-fit:contain;display:block;" />
         </span>
@@ -5681,12 +5697,11 @@ window.addEventListener('message', function (event) {
            was a URL fix on one affordance, not a site-wide slug rename. -->
       
       
-      <a class="version-badge" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=whats_new" target="_blank" rel="noopener" title="Open changelog">
+      <a class="version-badge" href="https://superhivemarket.com/products/imagetohair/versions?utm_source=ihyt&amp;ref=473&amp;utm_content=whats_new" target="_blank" rel="noopener" title="Open changelog">
         <span class="latest-tag"><span class="latest-dot"></span><span>Latest</span></span>
-        <span class="vb-version">v0.9.15</span>
+        <span class="vb-version">v1.0.0</span>
       </a>
-<a class="vb-changelog" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=changelog" target="_blank" rel="noopener">Click for Changelog</a>
-      <time class="vb-updated" datetime="2026-11-13">Updated Nov 17, 2026</time>
+<a class="vb-changelog" href="https://superhivemarket.com/products/imagetohair/versions?utm_source=ihyt&amp;ref=473&amp;utm_content=changelog" target="_blank" rel="noopener">Click for Changelog</a>
     </div>
 
     <div class="header-actions">
@@ -5706,7 +5721,7 @@ window.addEventListener('message', function (event) {
            the `FAQ` + `<span class="must-read">Must Read</span>` markup is byte for
            byte what it was, so the gleam exclusion that names `.faq-btn` still matches
            it and the pill stays out of the button effect as before. -->
-      <a class="faq-btn" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=questions" target="_blank" rel="noopener noreferrer" title="FAQ">FAQ <span class="must-read">Must Read</span></a>
+      <a class="faq-btn" href="https://superhivemarket.com/products/imagetohair/faq?utm_source=ihyt&amp;ref=473&amp;utm_content=questions" target="_blank" rel="noopener noreferrer" title="FAQ">FAQ <span class="must-read">Must Read</span></a>
     </div>
   </div>
 </header>
@@ -5747,59 +5762,38 @@ window.addEventListener('message', function (event) {
 <section class="offer-band reveal" aria-label="Special offer">
   <div class="ob-shine"></div>
   <div class="ob-inner">
-    <!-- ⛔ Laid out by GRID AREAS, not a centring flex row (owner, 2026-09-29:
-         "put the Special Offer in the top center ... Limited Time Discount left center
-         ... the prices right below ... the coupon in the center center ... keep the
-         right side empty"). The kicker is deliberately NOT inside .ob-copy any more —
-         it is its own full-width top row, and the DOM order now matches the visual
-         order so the reading order still makes sense with styles off. -->
     <div class="so-kicker">Special Offer</div>
 
-    <div class="ob-copy">
-      <div class="so-title">37% OFF</div>
+    <a class="ob-copy" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=deal_text" target="_top" rel="noopener noreferrer" aria-label="View Image to Hair on Superhive">
+      <div class="so-title">Limited Time OFFER</div>
       <div class="so-prices">
         <span class="so-old" data-price="regular" data-fmt="usd">$16</span>
-        <span class="so-new" data-price="offer" data-fmt="usd">$10.08</span>
+        <span class="so-new" data-price="offer" data-fmt="usd">$9.60</span>
       </div>
-    </div>
+    </a>
 
     <div class="ob-mid">
       <div class="coupon-wrap">
-        <!-- ⛔ AN ANCHOR, NOT A BUTTON (owner, 2026-10-11: "I want it in copy button no
-             extra buttons"). `target="_top"` is what makes ONE click copy the code and
-             take the whole TAB to the store — inside the Superhive iframe that means
-             the top-level tab, not the frame, and never a new window. `data-href` stays
-             the declared source and `href` carries the same URL so the control is a
-             real link: focusable, middle-clickable, and correct even before the script
-             wires the copy. The click handler does not preventDefault when the
-             synchronous copy succeeds, so this navigation rides the same click. -->
         <a class="coupon-btn" id="couponBtnBand"
-           href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon"
-           data-href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon"
+           href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon"
+           data-href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon"
            target="_top" rel="noopener"
-           aria-label="Copy the discount coupon code and open the store">
+           aria-label="Copy the 40% off coupon code and open the store">
+          <span class="coupon-discount">40% Off</span>
           <span class="coupon-label">Coupon</span>
-          <span class="coupon-code">See store</span>
+          <span class="coupon-code">mr3dxmas40</span>
           <span class="coupon-copy">Copy</span>
         </a>
         <p class="coupon-hint">Click to copy the code.</p>
       </div>
-      <div class="so-valid" data-text="offer-expiry">See store for current offers</div>
+      <div class="so-valid" data-offer-expiry>Valid for the first 20 sales</div>
     </div>
+    <p class="coupon-checkout-note">Click <strong>Copy</strong>, then paste in the checkout box.</p>
 
-    <!-- Right cell — the demo clip. This cell was deliberately EMPTY until now
-         ("keep the right side empty"); it holds the clip instead. -->
-    <div class="ob-media">
-      <!-- An <img>, not a <video>: the clip is an alpha-carrying animated GIF (453x391,
-           the box's own 453/391), so it loops by itself with no player. Being an <img> also
-           makes it invisible to the clip-bar builder, which only walks <video> elements,
-           so the old data-no-clip-bar opt-out is no longer needed here.
-           ⛔ GIF alpha is 1-BIT — the cut-out edges are hard, not feathered.
-           The ?v= token is what keeps a replaced file from being pinned by carrd's 7-day
-           cache — it is the FILE's ETag, refreshed by /updateclips (see _updateclips.py). -->
-      <img src="https://mr3dpageclips.carrd.co/assets/images/image18.gif?v=110e3b49"
-           alt="Image to Hair demo clip" width="453" height="391" />
-    </div>
+    <a class="ob-media" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=deal_clip" target="_top" rel="noopener noreferrer" aria-label="View Image to Hair on Superhive">
+      <img src="media/offer_girl.webp"
+           alt="Anime girl with blue hair" width="453" height="391" />
+    </a>
   </div>
 </section>
 
@@ -5894,7 +5888,7 @@ window.addEventListener('message', function (event) {
            ⛔ The CARD is the invariant, the clip is not — it was pulled and swapped twice
            in one afternoon; never delete this .hero-side div, only its src changes. -->
       <div class="quickfog-outer hero-side reveal">
-        <video muted loop playsinline data-autoplay data-no-clip-bar src="https://mr3dpageclips.carrd.co/assets/videos/video52.mp4?v=60f93278" aria-label="Demo clip (left)"></video>
+        <video muted loop playsinline data-autoplay data-no-clip-bar poster="media/hair_left.jpg" src="media/hair_left.mp4" aria-label="Three generated hairstyles turning"></video>
       </div>
       <div class="hero-center">
         <div class="quickfog-outer hero-copy-card">
@@ -5911,10 +5905,7 @@ window.addEventListener('message', function (event) {
         <!-- ======================================================== -->
         <div class="quickfog-outer hero-video-card">
           <div class="yt-frame" aria-label="Image to Hair official demo">
-            <iframe src="https://www.youtube-nocookie.com/embed/q7EHeK54vN8?rel=0&amp;enablejsapi=1"
-              title="Image to Hair official demo" loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen></iframe>
+            <video muted loop playsinline data-autoplay poster="media/generate.jpg" src="media/generate.mp4#t=9" aria-label="Generating four hairstyles from one image" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video>
           </div>
         </div>
 
@@ -5923,7 +5914,7 @@ window.addEventListener('message', function (event) {
             Get Now
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-ghost" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=guide" target="_blank" rel="noopener noreferrer">Documentation</a>
+          <a class="btn btn-ghost" href="https://superhivemarket.com/products/imagetohair/docs?utm_source=ihyt&amp;ref=473&amp;utm_content=guide" target="_blank" rel="noopener noreferrer">Documentation</a>
         </div>
         <p class="hero-note">Local Generation • Your Reference Images Stay on Your PC</p>
       </div>
@@ -5940,7 +5931,7 @@ window.addEventListener('message', function (event) {
            data-no-clip-bar: decorative loop, nothing to scrub.
            ⛔ The CARD is the invariant, the clip is not — do not delete this .hero-side. -->
       <div class="quickfog-outer hero-side reveal">
-        <video muted loop playsinline data-autoplay data-no-clip-bar src="https://mr3dpageclips.carrd.co/assets/videos/video51.mp4?v=48c2e3cf" aria-label="Demo clip (right)"></video>
+        <video muted loop playsinline data-autoplay data-no-clip-bar poster="media/hair_right.jpg" src="media/hair_right.mp4" aria-label="Three more generated hairstyles turning"></video>
       </div>
     </div>
 
@@ -6000,29 +5991,29 @@ window.addEventListener('message', function (event) {
       <!-- Hero clip — hosted on the Mr3D carrd CDN (was a placeholder pointing at
            assets/videos/hero-demo.mp4, which was never added). Swap the src to use
            a local file instead. -->
-      <video muted loop playsinline data-autoplay aria-label="Image to Hair demo preview" src="https://mr3dpageclips.carrd.co/assets/videos/video44.mp4?v=b6fce8a5" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"></video>
+      <video muted loop playsinline data-autoplay aria-label="Image to Hair demo preview" src="https://mr3dpageclips.carrd.co/assets/videos/video70.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"></video>
       <div class="grid-lines"></div>
       <!-- the progress bar is injected by the page script, for this clip and every
            other <video> on the page (see "Clip progress bars" in the CSS) -->
       <!-- category tag (left) + character credit (right) — both outlined in the
            same gradient as this box's glow. The script swaps BOTH with the clip,
            so the credit can never end up attached to the wrong character. -->
-      <span class="hm-badge hm-badge-left">Anime</span>
-      <span class="hm-badge hm-badge-center">Realtime</span>
-      <a class="hm-badge hm-badge-right" href="https://kanafuyuko.booth.pm/items/5419110?registration=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="hm-badge-name">Chan</span></a>
+      <span class="hm-badge hm-badge-left">Hair Physics</span>
+      <span class="hm-badge hm-badge-center"></span>
+      <a class="hm-badge hm-badge-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="hm-badge-name">Wavy</span></a>
       <!-- clip switcher — one clip per character. Add entries to HERO_SLIDES in
            the script; the arrows appear only where there IS somewhere to go, and
            the dots above the clip mark the position. -->
-      <button class="g-arrow hm-nav hm-nav-prev" type="button" aria-label="Previous character clip" hidden>
+      <button class="g-arrow hm-nav hm-nav-prev" type="button" aria-label="Previous hair clip" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
-      <button class="g-arrow hm-nav hm-nav-next" type="button" aria-label="Next character clip" hidden>
+      <button class="g-arrow hm-nav hm-nav-next" type="button" aria-label="Next hair clip" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <!-- one dot per available clip, sitting just above the clip. The script also
            injects a .hm-tips row ABOVE this one: one always-on label bubble per
            clip, tail aimed down at its own dot. -->
-      <div class="hm-dots" id="hmDots" role="tablist" aria-label="Character clips"></div>
+      <div class="hm-dots" id="hmDots" role="tablist" aria-label="Hair clips"></div>
       <button class="play-btn" type="button" aria-label="Play or pause the demo video">
         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
         <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5h3.2v13H8zM12.8 5.5H16v13h-3.2z"/></svg>
@@ -6101,9 +6092,9 @@ window.addEventListener('message', function (event) {
       <p>Image to Hair uses HairDeck to generate stylized hair cards from a single image. Import your reference, choose quality and variations, then generate hair inside Blender. The result provides a starting point for refining a character’s hairstyle.</p>
       <h3 class="afmp-benefits-heading">Why Use Image to Hair?</h3>
       <p>Generate a hairstyle starting point from your reference and compare multiple variations in one project.</p>
-      <p>Adjust quality, guidance and seed during generation, then tune Strength, Stiffness and Damping on the selected generated rig.</p>
+      <p>Set quality, guidance and seed before generation, then tune Strength, Stiffness and Damping on the selected generated rig.</p>
       <p>Generate several variations from the same image and compare them side by side.</p>
-      <p>Install the bundled local runtime once and reuse it. Generation processes reference images on your computer.</p>
+      <p>Install the local runtime and models once, then reuse them. Reference images are processed on your computer.</p>
     </div>
 
     <style>
@@ -6515,8 +6506,8 @@ window.addEventListener('message', function (event) {
         <li><span>Generate multiple variations and compare them in the same Blender project.</span></li>
         <li><span>Click Generate Hair. Generation time depends on your GPU and settings.</span></li>
         <li><span>Tune Strength, Stiffness and Damping in the Hair Physics panel.</span></li>
-        <li><span>Powerful Generation Cleaning System simple sliders to refine the captured motion.</span></li>
-        <li><span>Enable With Rig? to create a hair rig with each generated variation.</span></li>
+        <li><span>Keep Clean Topology on to rebuild the cards with clean quads for easier editing.</span></li>
+        <li><span>Turn on the With Rig? option to create a hair rig with each generated variation.</span></li>
         <li><span>Review the generated hairstyles side by side and refine your preferred result.</span></li>
       </ol>
     </section>
@@ -6581,7 +6572,7 @@ window.addEventListener('message', function (event) {
         </span>
       </a>
 
-      <a class="support-card" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=guide_2" target="_blank" rel="noopener noreferrer">
+      <a class="support-card" href="https://superhivemarket.com/products/imagetohair/docs?utm_source=ihyt&amp;ref=473&amp;utm_content=guide_2" target="_blank" rel="noopener noreferrer">
         <div class="support-card-top">
           <span class="support-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
@@ -6639,10 +6630,11 @@ window.addEventListener('message', function (event) {
           <div class="acc-inner">
             <ul>
               <li>OS: Windows x64</li>
-              <li>CPU: 64-bit processor</li>
+              <li>CPU: 64 bit processor</li>
               <li>RAM: Depends on generation settings</li>
-              <li>Disk: Allow space for models and the installed runtime</li>
+              <li>Disk: 5.7 GB download in two parts, plus space for the installed runtime and models</li>
               <li>GPU: NVIDIA CUDA with at least 8 GB VRAM</li>
+              <li>Two free model files that you download yourself: SAM 3 and DINOv3</li>
             </ul>
           </div>
         </div>
@@ -6655,7 +6647,7 @@ window.addEventListener('message', function (event) {
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
         </button>
         <div class="acc-body">
-          <div class="acc-inner">Use a clear reference image, the installed local runtime and an NVIDIA CUDA GPU. The package targets Windows x64.</div>
+          <div class="acc-inner">Use a clear reference image, the installed local runtime and an NVIDIA CUDA GPU. The package targets Windows x64. You also need two free model files from Meta, SAM 3 and DINOv3. They are not in the package: request access on Hugging Face with your own account, wait for the approval, download both files, then select them in the addon preferences.</div>
         </div>
       </div>
 
@@ -6665,7 +6657,7 @@ window.addEventListener('message', function (event) {
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
         </button>
         <div class="acc-body">
-          <div class="acc-inner">It generates stylized 3D hair cards from a reference image, with an optional hair rig. Results are editable in Blender; the shape and hidden areas may differ from the reference.</div>
+          <div class="acc-inner">It generates stylized 3D hair cards from a reference image, with an optional hair rig. Results are editable in Blender; the shape and hidden areas may differ from the reference. The hair comes without color: the colors in the turning hair pictures on this page were added in Blender.</div>
         </div>
       </div>
 
@@ -6735,17 +6727,17 @@ window.addEventListener('message', function (event) {
 
     <div class="pricing-grid">
   <div class="price-card featured reveal">
-    <span class="pop-badge">37% OFF</span>
+    <span class="pop-badge" data-offer-badge>40% OFF</span>
     <span class="plan">Image to Hair</span>
     <h3>Full Addon</h3>
-    <div class="price"><span data-price-src="offer" data-fmt="usd">$10.08</span></div>
-    <p class="single-tier-regular"><s data-price-src="regular" data-fmt="usd">$16</s> <span>Save 37%</span></p>
+    <div class="price"><span data-price-src="offer" data-fmt="usd">$9.60</span></div>
+    <p class="single-tier-regular"><s data-price-src="regular" data-fmt="usd">$16</s> <span data-offer-save>Save 40%</span></p>
     <ul class="plan-list">
-      <li>Single-image hair generation</li><li>Multiple hair variations</li>
-      <li>Optional rig and Hair Physics</li><li>Hair card editing tools</li>
+      <li>Single image hair generation</li><li>Multiple hair variations</li>
+      <li>Optional rig and Hair Physics</li><li>Clean Topology and Subdivision</li>
       <li>Personal and commercial projects</li><li>Updates and support</li>
     </ul>
-    <a class="btn btn-primary" href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=get" target="_blank" rel="noopener noreferrer">Get Image to Hair</a>
+    <a class="btn btn-primary" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=get" target="_blank" rel="noopener noreferrer">Get Image to Hair</a>
   </div>
 </div>
     <p class="license-note">One pricing tier for the complete Image to Hair addon.</p>
@@ -6786,36 +6778,36 @@ window.addEventListener('message', function (event) {
     <div class="ob-inner">
       <div class="so-kicker">Special Offer</div>
 
-      <div class="ob-copy">
-        <div class="so-title">37% OFF</div>
+      <a class="ob-copy" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=deal_text_2" target="_top" rel="noopener noreferrer" aria-label="View Image to Hair on Superhive">
+        <div class="so-title">Limited Time OFFER</div>
         <div class="so-prices">
           <span class="so-old" data-price="regular" data-fmt="usd">$16</span>
-          <span class="so-new" data-price="offer" data-fmt="usd">$10.08</span>
+          <span class="so-new" data-price="offer" data-fmt="usd">$9.60</span>
         </div>
-      </div>
+      </a>
 
       <div class="ob-mid">
         <div class="coupon-wrap">
           <a class="coupon-btn" id="couponBtnPricing"
-             href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon_2"
-             data-href="https://superhivemarket.com/creators/mr3d?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon_2"
+             href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon_2"
+             data-href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=coupon_2"
              target="_top" rel="noopener"
-             aria-label="Copy the discount coupon code and open the store">
+             aria-label="Copy the 40% off coupon code and open the store">
+            <span class="coupon-discount">40% Off</span>
             <span class="coupon-label">Coupon</span>
-            <span class="coupon-code">See store</span>
+            <span class="coupon-code">mr3dxmas40</span>
             <span class="coupon-copy">Copy</span>
           </a>
           <p class="coupon-hint">Click to copy the code.</p>
         </div>
-        <div class="so-valid" data-text-src="offer-expiry">See store for current offers</div>
+        <div class="so-valid" data-offer-expiry>Valid for the first 20 sales</div>
       </div>
+      <p class="coupon-checkout-note">Click <strong>Copy</strong>, then paste in the checkout box.</p>
 
-      <div class="ob-media">
-        <!-- Same file, same URL, replaced in place — the ?v= token carries the version
-             (see _updateclips.py / the /updateclips command). -->
-        <img src="https://mr3dpageclips.carrd.co/assets/images/image18.gif?v=110e3b49"
-             alt="Image to Hair demo clip" width="453" height="391" />
-      </div>
+      <a class="ob-media" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=deal_clip_2" target="_top" rel="noopener noreferrer" aria-label="View Image to Hair on Superhive">
+        <img src="media/offer_girl.webp"
+             alt="Anime girl with blue hair" width="453" height="391" />
+      </a>
     </div>
   </section>
 </section>
@@ -6848,7 +6840,7 @@ window.addEventListener('message', function (event) {
       
       <div class="acc-item">
         <button class="acc-head" aria-expanded="false">
-          <span>v1.0.0<span class="ver-date">10 October 2026</span></span>
+          <span>v1.0.0</span>
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
         </button>
         <div class="acc-body">
@@ -7631,29 +7623,10 @@ window.addEventListener('message', function (event) {
      With a single row the arrows stay disabled (dimmed), which is this page's own
      convention (.g-arrow:disabled). Add a second row and they come alive. */
   var HERO_SLIDES = [
-    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video44.mp4?v=b6fce8a5',
-      tag: 'Anime', name: 'Chan',
-      href: 'https://kanafuyuko.booth.pm/items/5419110?registration=1' },
-    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video45.mp4?v=14259bb1',
-      tag: 'Anime', name: 'Kun',
-      href: 'https://booth.pm/en/items/5420804' },
-    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video46.mp4?v=f9bba9b2',
-      tag: 'Mollusk (Snail)', name: 'Snail',
-      href: 'https://studio.blender.org/characters/forest-animals/v1' },
-    // ⛔ Every row MUST carry a `tag`: the swap only writes leftBadge when s.tag
-    // exists, so a row without one would leave the PREVIOUS character's tag sitting
-    // over this clip. Same class of trap as the href (see the note in apply()).
-    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video47.mp4?v=4873c111',
-      tag: 'Blender Studio', name: 'Snow',
-      href: 'https://studio.blender.org/characters/snow/v4' },
-    // ⛔ NO href here on purpose — the credit is a plain label, not a link. apply()
-    // drops the href from the badge for a row like this (otherwise Snow's store page
-    // would follow the credit onto MetaHuman's clip), and the :not([href]) rules in
-    // the CSS take the chain glyph, the pointer and the hover lift off it.
-    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video48.mp4?v=dfd54e68',
-      tag: 'Humanoid', name: 'Meta' }
-    // ,{ src: 'https://mr3dpageclips.carrd.co/assets/videos/videoNN.mp4',
-    //    tag: 'Realistic', name: 'Someone', href: 'https://...' }
+    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video70.mp4', tag: 'Hair Physics', name: 'Wavy' },
+    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video69.mp4', tag: 'Guidance 0.01', name: 'Long' },
+    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video67.mp4', tag: '4 Variations', name: 'Twin Buns' },
+    { src: 'https://mr3dpageclips.carrd.co/assets/videos/video71.mp4', tag: 'Clean Topology', name: 'Topology' }
   ];
   (function heroSwitcher() {
     if (!heroBox || !heroVideo) return;
@@ -7995,6 +7968,15 @@ window.addEventListener('message', function (event) {
      stay in their fixed 30/70 layout. Nothing to run here. */
 })();
 </script>
+<script id="apply-offer-settings">
+(function () {
+  var o = JSON.parse(document.getElementById('offer-settings').textContent), q = function (s, t) { document.querySelectorAll(s).forEach(function (e) { e.textContent = t; }); };
+  var usd = function (v) { return '$' + String(v).replace(/^\s*\$\s*/, ''); };
+  q('.offer-band .so-title', o.title); q('.coupon-discount', o.discount); q('.coupon-code', o.couponCode);
+  q('[data-price-src="regular"],[data-price="regular"]', usd(o.regularPrice)); q('[data-price-src="offer"],[data-price="offer"]', usd(o.salePrice));
+  q('[data-offer-badge]', o.discount.toUpperCase()); q('[data-offer-save]', 'Save ' + o.discount.replace(/\s*off$/i, ''));
+})();
+</script>
 <script>
 /* Coupon codes — robust copy that works even in sandboxed panels */
 (function () {
@@ -8022,7 +8004,7 @@ window.addEventListener('message', function (event) {
          2. reveal the code and copy it inside the live activation
             (`document.execCommand('copy')` first, then the async Clipboard API);
          3. only once the copy is CONFIRMED, show that it was copied and arm a
-            **2000 ms** timer;
+            **100 ms** timer;
          4. the timer performs the top-level move that `target="_top"` was always for.
        A click that fails to copy never arms the timer, so a failure cannot navigate.
      ⛔ THE DELAY COSTS THE ACTIVATION, AND THAT IS HANDLED RATHER THAN WISHED AWAY.
@@ -8063,7 +8045,7 @@ window.addEventListener('message', function (event) {
        buyer has to be told something they cannot see for themselves, and it still never
        claims a copy happened — it names the code and asks for Ctrl+C.
        ⛔ WHAT DID **NOT** CHANGE, because none of it was ever the complaint: the
-       clipboard call, the 2000 ms delayed same-top-tab move, the duplicate-click
+       clipboard call, the 100 ms delayed same-top-tab move, the duplicate-click
        guards, and the retry (the control is still a real `<a target="_top">`, and after
        a refused move the next click is handed to it). */
     function failHint() {
@@ -8115,6 +8097,7 @@ window.addEventListener('message', function (event) {
     function manualReveal() {
       var host = wrap || document.body;
       var inp = document.createElement('input');
+      inp.className = 'coupon-manual-code';
       inp.value = text;
       inp.setAttribute('readonly', '');
       inp.setAttribute('aria-label', 'Coupon code ' + text + ' — select and copy');
@@ -8155,7 +8138,7 @@ window.addEventListener('message', function (event) {
      Nothing runs until the source holds a number, so a typo leaves the existing
      text in place instead of blanking it. */
   var PRICE_FMT = {
-    usd: function (n) { return '$' + String(n); },
+    usd: function (n) { return '$' + (n % 1 ? n.toFixed(2) : String(n)); },
     usd2: function (n) { return '$' + n.toFixed(2); },
     plain: function (n) { return String(n); }
   };
@@ -8165,6 +8148,11 @@ window.addEventListener('message', function (event) {
     var n = parseFloat(m[0].replace(/,/g, ''));
     return isNaN(n) ? null : n;
   }
+  var expiryText = document.querySelector('meta[name="offer-expiry"]').content;
+  document.querySelectorAll('[data-offer-expiry]').forEach(function (badge) {
+    badge.textContent = expiryText;
+  });
+
   (function linkPrices() {
     var value = {}, i, srcs = document.querySelectorAll('[data-price-src]');
     for (i = 0; i < srcs.length; i++) {
@@ -8200,7 +8188,7 @@ window.addEventListener('message', function (event) {
      any more, because "armed" now means the opposite of what it did:
        `busy`      a copy is in flight on the async path; a second click is ignored so
                    two clipboard writes cannot race;
-       `timer`     the move is scheduled; a second click inside the 2000 ms window is
+       `timer`     the move is scheduled; a second click inside the 100 ms window is
                    ignored, so there is exactly ONE navigation per copy. Without this a
                    fast double-click would arm two timers and navigate twice;
        `navArmed`  the move was attempted and evidently refused. The next click returns
@@ -8210,19 +8198,62 @@ window.addEventListener('message', function (event) {
      ⛔ SO THE RETRY IS A REAL LINK ACTIVATION, NOT ANOTHER GUESS. That is what keeps
      the fallback on the SAME control instead of growing a second button, and it is why
      `navArmed` short-circuits BEFORE `preventDefault()` rather than after. */
-  var DELAY_MS = 2000;                           // owner: "after 2000 milliseconds"
+  var DELAY_MS = 100;
+  var settingsDiscount = JSON.parse(document.getElementById('offer-settings').textContent).discount;
   var couponBtns = document.querySelectorAll('.coupon-btn');
+  var revealDuration = 25000;
+  var revealKey = 'coupon:visible-until:' + location.pathname + ':' +
+    couponBtns[0].querySelector('.coupon-code').textContent.trim();
+  var visibleUntil = 0, revealTimer;
+  try { visibleUntil = Number(sessionStorage.getItem(revealKey)); } catch (error) {}
+
+  function syncCouponReveal() {
+    clearTimeout(revealTimer);
+    var remaining = visibleUntil - Date.now();
+    var visible = remaining > 0 && remaining <= revealDuration;
+    couponBtns.forEach(function (btn) {
+      btn.classList.toggle('copied', visible);
+      var code = btn.querySelector('.coupon-code').textContent.trim();
+      btn.setAttribute('aria-label', visible ? 'Copy the ' + settingsDiscount + ' coupon ' + code + ' and open the store' :
+        'Copy the ' + settingsDiscount + ' coupon code and open the store');
+      if (visible) return;
+      btn.querySelector('.coupon-copy').textContent = 'Copy';
+      var wrap = btn.closest('.coupon-wrap');
+      var hint = wrap.querySelector('.coupon-hint');
+      if (hint && hint.classList.contains('is-status')) {
+        hint.textContent = 'Click to copy the code.';
+        hint.classList.remove('is-status');
+      }
+      wrap.querySelectorAll('.coupon-manual-code').forEach(function (input) { input.remove(); });
+    });
+    if (visible) {
+      revealTimer = setTimeout(syncCouponReveal, remaining);
+    } else {
+      visibleUntil = 0;
+      try { sessionStorage.removeItem(revealKey); } catch (error) {}
+    }
+  }
+
+  syncCouponReveal();
+  window.addEventListener('pageshow', syncCouponReveal);
+  document.addEventListener('visibilitychange', syncCouponReveal);
+
   for (var cbi = 0; cbi < couponBtns.length; cbi++) {
     (function (btn) {
       var codeEl = btn.querySelector('.coupon-code');
       if (!codeEl) return;
       var code = codeEl.textContent.trim();
-      /* the anchor needs a real `href`; `data-href` stays the declared source */
       var dest = btn.getAttribute('data-href');
       if (dest) { btn.setAttribute('href', dest); btn.setAttribute('target', '_top'); btn.setAttribute('rel', 'noopener'); }
+      var feedbackEl = btn.querySelector('.coupon-copy');
       var busy = false, timer = null, navArmed = false;
       btn.addEventListener('click', function (e) {
-        btn.classList.add('copied');             // reveal the code first, on every path
+        if (Date.now() >= visibleUntil) {
+          navArmed = false;
+          visibleUntil = Date.now() + revealDuration;
+          try { sessionStorage.setItem(revealKey, String(visibleUntil)); } catch (error) {}
+          syncCouponReveal();
+        }
         /* the retry click: refused once already, and this click carries a live
            activation, so hand it to the anchor. No preventDefault here — the default
            IS the fallback. */
@@ -8232,7 +8263,7 @@ window.addEventListener('message', function (event) {
         e.preventDefault();
         if (busy || timer) return;               // duplicate click: ignored, see above
         busy = true;
-        var job = copyCoupon(code, btn, btn.querySelector('.coupon-copy'), true);
+        var job = copyCoupon(code, btn, feedbackEl, true);
         if (job.syncCopy()) { settle(true); return; }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).then(function () { settle(true); },
@@ -8242,6 +8273,7 @@ window.addEventListener('message', function (event) {
         }
         function settle(ok) {
           busy = false;
+          if (Date.now() >= visibleUntil) return;
           if (!ok) { job.done(false); job.manual(); return; }
           job.done(true);                        // reveals + labels the control "Copied"
           timer = setTimeout(function () {
@@ -12450,12 +12482,17 @@ cleanup = initialize();
 window.addEventListener('pagehide', () => { cleanup?.(); themeObserver.disconnect(); }, {once:true});
 })();
 </script>
+<style id="hairHero">
+.hero-cards > .hero-side,.hero-cards > .hero-side video{aspect-ratio:1 / 3!important}
+.hero-center .hero-video-card{margin-block:auto!important}
+@media (max-width:560px){.hero-media .hm-nav{display:none!important}.hero-center .hero-video-card{margin-block:1rem!important}}
+</style>
 <script id="link-rest">
 /* LINK REST: one click on a link to this page's own product takes the links to that product off every text, picture and
    button for 10 minutes. Links to other products stay. Buttons that also do something here (demo, coupon, quick links) keep
    doing it. The time is kept in localStorage, because the click reloads the store page and this page with it. */
 (function () {
-  var OWN = "/creators/mr3d", NAV = "", ACT = ".coupon-btn", WAIT = 6e5, KEY = "mr3d_link_rest:" + OWN, ATTRS = ["href", "data-href", "data-ref"], until = 0, timer = 0;
+  var OWN = "/products/imagetohair", NAV = "", ACT = ".coupon-btn", WAIT = 6e5, KEY = "mr3d_link_rest:" + OWN, ATTRS = ["href", "data-href", "data-ref"], until = 0, timer = 0;
   function own(v) { try { var u = new URL(v, location.href), p = u.pathname; return /(^|\.)(superhivemarket|blendermarket)\.com$/.test(u.hostname) && (p === OWN || p.indexOf(OWN + "/") === 0); } catch (e) { return false; } }
   function read() { try { until = +localStorage.getItem(KEY) || 0; } catch (e) {} if (until > Date.now() + WAIT) until = 0; }
   function target(a) { var id = a.getAttribute("data-sec") || a.getAttribute("data-section") || ((a.getAttribute("data-rest-href") || "").split("#")[1] || ""); return id ? document.getElementById(id) : null; }
