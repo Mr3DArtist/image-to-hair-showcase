@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Image to Hair, stylized hair for Blender from one image</title>
 <meta name="description" content="Image to Hair turns one image into stylized 3D hair cards inside Blender, with up to four variations, an optional rig and live hair physics.">
-<link rel="icon" href="media/logo.png">
+<link rel="icon" href="media/logo.svg?v=661077fe">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..850&display=swap" rel="stylesheet">
 <!-- EDIT THE OFFER HERE: the banner and the price block follow. Prices without the dollar sign. -->
@@ -36,12 +36,13 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 .quick{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}.quick a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--dim);font-size:15px;font-weight:550;text-decoration:none;transition:color .2s}.quick a:hover{color:var(--hair)}
 /* hero: the two tall clips stand left and right */
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:clamp(8px,2vw,36px);align-items:center;margin:14px calc(50% - 50vw + min(0px,50vw - 50% - 0px)) 0}
-.hero{margin-inline:calc(-1*var(--pad) + 4px)}
-.strip{width:100%;height:auto;aspect-ratio:1/3;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+.hero{margin:clamp(44px,6vw,72px) calc(-1*var(--pad) + 4px) 0}
+.strip{position:relative;width:100%;aspect-ratio:1/3}.strip video{width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+.hs{position:absolute;left:0;right:0;height:33.34%;display:grid;place-items:end center;padding-bottom:6%;text-decoration:none;cursor:pointer}.hs:nth-of-type(1){top:0}.hs:nth-of-type(2){top:33.33%}.hs:nth-of-type(3){top:66.66%}.hs span{padding:9px 16px;border-radius:12px;background:var(--hair);color:var(--ink);font-size:15px;font-weight:720;white-space:nowrap;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}.hs:hover span,.hs:focus-visible span{opacity:1;transform:none}@media (hover:none){.hs span{opacity:1;transform:none;background:rgba(20,26,48,.9);color:var(--text)}}
 .mid{text-align:center;min-width:0}h1{font-size:clamp(44px,8.3vw,112px)}.sub{max-width:34ch;margin:20px auto 0;color:var(--dim);font-size:clamp(16px,2.1vw,20px);line-height:1.5;text-wrap:pretty}
 .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}.mid .ctas .btn{padding:0 20px}
 .shot{margin-top:28px;border-radius:18px;overflow:hidden;background:#393939}.shot video{width:100%;height:auto;aspect-ratio:16/9}.note{margin-top:14px;color:var(--dim);font-size:15px}
-.mr3d{display:block;width:100%;height:280px;margin:64px 0 24px;border:0;background:transparent}
+.mr3d{display:block;width:100%;height:280px;margin:10px 0 18px;border:0;background:transparent}
 /* sections */
 .sec{padding-top:clamp(96px,14vw,168px);scroll-margin-top:-40px}
 .play{position:relative;margin-top:36px;border-radius:24px;overflow:hidden;background:radial-gradient(70% 62% at 50% 42%,color-mix(in srgb,var(--hair) 17%,#0a0e20),#070a18 78%);min-height:600px;transition:background .4s}
@@ -66,25 +67,36 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 /* clips */
 .clip{margin-top:56px}.clip+.clip{margin-top:88px}.clip .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px 32px;align-items:end;margin-bottom:20px}.clip h3{font-size:clamp(26px,4vw,38px);font-weight:780;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}.clip p{color:var(--dim);text-wrap:pretty}
 .vid{border-radius:20px;overflow:hidden;background:#393939}.vid video{width:100%;height:auto;aspect-ratio:16/9}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:12px}.ctrl button{flex:none;border:0;cursor:pointer;color:var(--text);font:650 15px Inter,sans-serif;transition:background .2s}.pp{width:48px;height:48px;border-radius:14px;background:#171d36}.pp:hover,.chips button:hover{background:#232b4c}.pp svg{display:block;margin:auto}.pp .b,.playing .pp .a{display:none}.playing .pp .b{display:block}
+.ctrl input,.count input{flex:1;min-width:0;width:100%;height:32px;margin:0;background:none;accent-color:var(--hair);cursor:pointer}.tm{flex:none;min-width:86px;text-align:right;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#121831;color:var(--text);font:600 15px Inter,sans-serif;cursor:pointer;transition:background .2s}.chips button[aria-current=true]{background:var(--hair);color:var(--ink)}.vid video{cursor:pointer}
+.see{min-height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:12px;background:#121831;color:var(--text);font:650 15px Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}.see:hover{background:var(--hair);color:var(--ink)}
+/* one image, four results */
+.four{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:28px;align-items:center;margin-top:56px;padding:28px;border-radius:24px;background:var(--card)}.four h3{font-size:clamp(24px,3.4vw,34px);font-weight:780;letter-spacing:-.035em;line-height:1.06}.four-t p{margin-top:10px;color:var(--dim)}.count{display:block;margin-top:18px;font-weight:650}.count span{display:flex;justify-content:space-between}.count output{color:var(--hair);font-size:22px;font-weight:780;line-height:1.1}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.res button{position:relative;padding:0 0 12px;border:0;border-radius:16px;background:#10152a;color:var(--dim);font:600 15px Inter,sans-serif;cursor:pointer;touch-action:pan-y;transition:background .2s,opacity .25s,transform .25s cubic-bezier(.2,.8,.2,1)}.res button:hover{background:#1a2140;color:var(--text)}.res i{display:block;aspect-ratio:1/1.3;background-size:600% 400%;background-position:0 0}.res button.off{opacity:0;transform:scale(.92);pointer-events:none}
 /* settings */
-.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin-top:36px}.set div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}.set dt{font-weight:720;letter-spacing:-.01em}.set dd{margin:0;color:var(--dim)}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin-top:36px}.set div{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}.set dt{font-weight:720;letter-spacing:-.01em}.set dd{margin:0;color:var(--dim)}.set .see{margin:0;padding:0 14px}
 /* need */
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:36px}.need>div{padding:28px;border-radius:22px;background:var(--card)}.need ul{display:grid;gap:12px;margin-top:16px}.need li{padding-left:28px;position:relative}.need li::before{content:"";position:absolute;left:2px;top:6px;width:13px;height:7px;border:solid var(--hair);border-width:0 0 2.5px 2.5px;rotate:-45deg}.need p{margin-top:14px;color:#d3d6e6}
 .warn{margin-top:14px;padding:24px 28px;border-radius:22px;background:#ffc24a;color:#231500;text-wrap:pretty}.warn2{max-width:72ch;margin-top:18px;color:var(--dim);font-size:15px}
+.ghost2{margin-top:20px;border:0;cursor:pointer;font-family:inherit;background:#1a2140;color:var(--text)}.ghost2:hover{background:#26305a}.need .pcs{margin-top:14px;padding:14px 16px;border-radius:12px;background:#141a33;color:var(--text);font-size:15px}.need li.yes::before{border-color:#5fe3a1}.need li.no{color:#ffb0a8}.need li.no::before{left:3px;top:9px;width:12px;height:0;border-width:0 0 2.5px;border-color:#ff7a6e;rotate:0deg}
 /* questions */
 .qa{margin-top:30px;border-bottom:1px solid var(--line)}details{border-top:1px solid var(--line)}summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:66px;font-size:19px;font-weight:680;letter-spacing:-.015em;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:11px;height:11px;margin-right:6px;border:solid var(--hair);border-width:0 2.5px 2.5px 0;rotate:45deg;transition:rotate .25s}details[open] summary::after{rotate:225deg}summary:hover{color:var(--hair)}details p{max-width:64ch;padding-bottom:22px;color:var(--dim)}
 .help{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:30px}.help a{display:grid;align-content:start;gap:4px;height:100%;padding:18px;border-radius:18px;background:var(--card);text-decoration:none;transition:background .2s}.help a:hover{background:#151b33}.help b{font-weight:720}.help span{color:var(--dim);font-size:15px;line-height:1.4}
+.ihl{display:block;width:44px;flex:none}.ih{display:block;width:100%;height:auto;overflow:visible}.ih-l,.ih-s,.ih-b{fill:var(--hair);transition:fill .3s}.ihl.big{width:168px;margin:0 auto 22px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
 /* price */
 .price{text-align:center}.how,.price{position:relative;isolation:isolate}.strands{position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:100%;translate:-50% 0;pointer-events:none}.price .tag p{margin-top:12px;color:var(--dim)}.sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 18px;margin-top:22px}.sum s{color:var(--dim);font-size:32px;font-weight:600}.sum b{color:var(--hair);font-size:clamp(84px,15vw,136px);font-weight:840;letter-spacing:-.06em;line-height:1.05}.sum span{flex-basis:100%;color:var(--dim)}
 .price .of-btn{min-height:54px;padding:5px 18px;text-decoration:none}
 .log{padding-bottom:72px}.log h2{font-size:28px;letter-spacing:-.03em}.log p{max-width:66ch;margin-top:12px;color:var(--dim)}.log a{color:var(--text);font-weight:700}
-@media (max-width:760px){:root{--pad:16px}body{font-size:16px}.bar{flex-wrap:wrap}.ver span{display:none}.ver,.faq{padding:0 7px}.bar{gap:4px}.brand{font-size:18px;gap:8px}.brand img{width:34px;height:auto}.bar .btn{display:none}
-  .hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 0;margin-inline:0}.mid{grid-column:1/-1;order:-1}.strip{width:88%;margin-inline:auto}h1{font-size:clamp(46px,14.6vw,84px)}
+@media (max-width:760px){:root{--pad:16px}body{font-size:16px}.bar{flex-wrap:wrap}.ver span{display:none}.ver,.faq{padding:0 4px;font-size:14px;gap:6px}.faq span{padding:2px 6px;font-size:12px}.bar{gap:4px}.brand{font-size:17px;gap:8px}.brand .ihl{width:38px}.bar .btn{display:none}
+  .hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 0;margin:44px 0 0}.mid{grid-column:1/-1;order:-1}.strip{width:88%;margin-inline:auto}.hs span{padding:8px 12px}h1{font-size:clamp(46px,14.6vw,84px)}
   .how ol,.set,.need,.clip .txt{grid-template-columns:minmax(0,1fr)}.how li{display:grid;grid-template-columns:56px 1fr}.how li::before{grid-row:1/3;font-size:56px}.how ol{margin-top:32px}
-  .help{grid-template-columns:repeat(2,minmax(0,1fr))}.set div{grid-template-columns:124px minmax(0,1fr)}.clip+.clip{margin-top:64px}.need>div,.warn{padding:22px}
+  .help{grid-template-columns:repeat(2,minmax(0,1fr))}.set div{grid-template-columns:104px minmax(0,1fr) auto}.four{grid-template-columns:minmax(0,1fr);padding:20px}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.how li .see{grid-column:2;justify-self:start}.clip+.clip{margin-top:64px}.need>div,.warn{padding:22px}
   .looks{left:0;right:0;top:0;grid-template-columns:repeat(6,1fr);gap:5px;padding:10px}.looks button{width:100%;height:auto;aspect-ratio:1}.stage{height:460px}.side{left:10px;right:10px;top:408px;grid-auto-flow:column;justify-content:space-between;gap:0}.tip{top:372px}
   .ctl{grid-template-columns:minmax(0,1fr)}.acts button{flex:1}.seg{width:100%}.go{font-size:18px;padding-right:22px}.play{min-height:520px}.gate img{left:50%;top:-20px;width:165%;max-width:none;translate:-50% 0;object-fit:contain}}
 @media (max-width:380px){.quick a{padding:0 9px}}
+/* weak PCs: no extra effects */
+.lite .of-btn,.lite .of-btn::after,.lite .of-cp::after{animation:none!important}.lite *{transition-duration:.01s!important}
 .offer{position:relative;z-index:2;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;min-height:206px;margin:0 auto;padding:16px 24px;border-radius:20px;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);align-items:center;column-gap:clamp(14px,3vw,38px);scroll-margin-top:150px;
   border:1px solid rgba(0,150,255,.34);box-shadow:0 12px 32px -16px rgba(0,150,255,.45);
@@ -120,7 +132,7 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 /* the shine and the attention pulse: a few passes each time the card comes into view, and on hover; never endless */
 .of-btn::after,.of-cp::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 40%,rgba(255,255,255,.85) 70%,transparent 70%);transform:translateX(-170%) skewX(-20deg)}
 @keyframes ofShine{0%{transform:translateX(-170%) skewX(-20deg)}40%,100%{transform:translateX(340%) skewX(-20deg)}}
-@keyframes ofPulse{0%,48%,100%{scale:1;box-shadow:0 0 0 0 transparent}16%,24%{scale:1.045;box-shadow:0 0 0 3px #42ceff,0 0 20px rgba(34,163,255,.75)}40%{scale:1;box-shadow:0 0 0 9px rgba(66,206,255,0)}}
+@keyframes ofPulse{0%,48%,100%{scale:1;}16%,24%{scale:1.045;}40%{scale:1;}}
 @media (prefers-reduced-motion:no-preference){
   .offer.go .of-btn::after,.offer.go .of-cp::after{animation:ofShine 3s linear 4}
   .offer.go .of-btn{animation:ofPulse 2.5s ease-in-out 4}
@@ -134,7 +146,7 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="https://superhivemarket.com/products/imagetohair" target="_top"><img src="media/logo.png?v=09a4463e" alt="" width="40" height="40">Image to Hair</a>
+  <a class="brand" href="https://superhivemarket.com/products/imagetohair" target="_top"><span class="ihl" data-id="top"></span>Image to Hair</a>
   <a class="ver" href="https://superhivemarket.com/products/imagetohair/versions" target="_top"><b>v1.0.0</b><span>Changelog</span></a>
   <a class="faq" href="https://superhivemarket.com/products/imagetohair/faq" target="_top">FAQ<span>Must read</span></a>
   <a class="btn sm" href="https://superhivemarket.com/products/imagetohair" target="_top">Get Image to Hair</a>
@@ -144,18 +156,7 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 </nav>
 
 <main>
-<section class="hero" id="hero">
-  <video class="strip l" muted loop playsinline preload="metadata" poster="media/hair_left.jpg?v=a4b434cb" src="media/hair_left.mp4?v=c307a094" width="540" height="1620" aria-label="Three generated hairstyles turning"></video>
-  <div class="mid">
-    <h1>Turn one<br>image into<br><em>3D hair.</em></h1>
-    <p class="sub">Image to Hair makes stylized hair cards right inside Blender, with an optional rig and live hair physics.</p>
-    <p class="ctas"><a class="btn" href="https://superhivemarket.com/products/imagetohair" target="_top">Get Image to Hair<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn ghost" href="https://superhivemarket.com/products/imagetohair/docs" target="_top">Documentation</a></p>
-    <div class="shot"><video class="gen" muted playsinline preload="metadata" poster="media/generate.jpg?v=30d7dfd2" src="media/generate.mp4?v=21781de0" data-from="10" width="1920" height="1080" aria-label="One image becomes four hairstyles in Blender"></video></div>
-    <p class="note">Runs on your own PC. Your images stay there.</p>
-  </div>
-  <video class="strip r" muted loop playsinline preload="metadata" poster="media/hair_right.jpg?v=e7b28fca" src="media/hair_right.mp4?v=bf1cbb86" width="540" height="1620" aria-label="Three more generated hairstyles turning"></video>
-</section>
-
+<!-- owner rule, every page: products strip and offer right below the top bar -->
 <iframe class="mr3d" id="mr3dp" src="https://mr3dartist.github.io/mr3d-products/" title="More addons by Mr3D" scrolling="no"></iframe>
 
 <aside class="offer" id="offer" aria-label="Special offer">
@@ -167,8 +168,20 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
     <div class="of-valid" data-o="valid">Valid for the first 20 sales</div>
     <p class="of-note">Click <strong>Copy</strong>, then paste in the checkout box.</p>
   </div>
-  <a class="of-media" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Image to Hair on Superhive"><img src="media/offer_girl.webp?v=0760c262" alt="Anime girl with blue hair" width="453" height="391" loading="lazy"></a>
+  <a class="of-media" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Image to Hair on Superhive"><img id="girl" src="media/offer_girl_first.webp?v=2c6ac19a" data-anim="media/offer_girl.webp?v=0760c262" alt="Anime girl with blue hair" width="453" height="391"></a>
 </aside>
+
+<section class="hero" id="hero">
+  <div class="strip l"><video muted loop playsinline preload="metadata" poster="media/hair_left.jpg?v=a4b434cb" src="media/hair_left.mp4?v=c1211afa" width="400" height="1200" aria-label="Three generated hairstyles turning"></video><a class="hs" data-look="wavy" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Try the hairstyle Wavy in the live demo"><span>Try Wavy</span></a><a class="hs" data-look="buns" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Try the hairstyle Twin buns in the live demo"><span>Try Twin buns</span></a><a class="hs" data-look="short" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Try the hairstyle Short in the live demo"><span>Try Short</span></a></div>
+  <div class="mid">
+    <h1>Turn one<br>image into<br><em>3D hair.</em></h1>
+    <p class="sub">Image to Hair makes stylized hair cards right inside Blender, with an optional rig and live hair physics.</p>
+    <p class="ctas"><a class="btn" href="https://superhivemarket.com/products/imagetohair" target="_top">Get Image to Hair<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn ghost" href="https://superhivemarket.com/products/imagetohair/docs" target="_top">Documentation</a></p>
+    <div class="shot"><video class="gen" muted playsinline preload="metadata" poster="media/generate.jpg?v=30d7dfd2" src="media/generate_s.mp4?v=f73edda3" width="960" height="540" aria-label="One image becomes four hairstyles in Blender"></video></div>
+    <p class="note">Runs on your own PC. Your images stay there.</p>
+  </div>
+  <div class="strip r"><video muted loop playsinline preload="metadata" poster="media/hair_right.jpg?v=e7b28fca" src="media/hair_right.mp4?v=41b903f0" width="400" height="1200" aria-label="Three more generated hairstyles turning"></video><a class="hs" data-look="wings" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Try the hairstyle Winged in the live demo"><span>Try Winged</span></a><a class="hs" data-look="bows" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Try the hairstyle Bows in the live demo"><span>Try Bows</span></a><a class="hs" data-look="long" href="https://superhivemarket.com/products/imagetohair" target="_top" aria-label="Try the hairstyle Long in the live demo"><span>Try Long</span></a></div>
+</section>
 
 <section class="sec" id="try">
   <h2>Give it a shake.</h2>
@@ -185,32 +198,47 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
   <h2>From picture to hairstyle.</h2>
   <p class="lead">No silhouette to block out, no cards to shape one by one.</p>
   <ol>
-    <li><h3>Import an image</h3><p>Pick a clear picture that shows the hairstyle. Your pictures stay in a gallery in the panel.</p></li>
-    <li><h3>Choose how many</h3><p>Set the quality and one to four variations. Turn on the rig if the hair should move.</p></li>
-    <li><h3>Generate Hair</h3><p>The hairstyles land side by side in your scene, ready to compare and edit.</p></li>
+    <li><h3>Import an image</h3><p>Pick a clear picture that shows the hairstyle. Your pictures stay in a gallery in the panel.</p><button type="button" class="see" data-clip="workflow" data-t="0">Show me</button></li>
+    <li><h3>Choose how many</h3><p>Set the quality and one to four variations. Turn on the rig if the hair should move.</p><button type="button" class="see" data-clip="workflow" data-t="5">Show me</button></li>
+    <li><h3>Generate Hair</h3><p>The hairstyles land side by side in your scene, ready to compare and edit.</p><button type="button" class="see" data-clip="workflow" data-t="13.6">Show me</button></li>
   </ol>
+  <div class="four" id="four">
+    <div class="four-t"><h3>One image, four results.</h3><p>These four came out of one and the same picture, seeds 0 to 3. Choose how many you want to see and move over one to turn it.</p>
+      <label class="count"><span>Variations<output>4</output></span><input type="range" min="1" max="4" step="1" value="4"></label></div>
+    <div class="res"><button type="button" data-look="soft" data-sheet="demo/soft_turn.webp?v=479af1d1" aria-label="Result with seed 0, open it in the live demo"><i></i><span>Seed 0</span></button><button type="button" data-look="wings" data-sheet="demo/wings_turn.webp?v=f7ed9e12" aria-label="Result with seed 1, open it in the live demo"><i></i><span>Seed 1</span></button><button type="button" data-look="wavy" data-sheet="demo/wavy_turn.webp?v=c313e47d" aria-label="Result with seed 2, open it in the live demo"><i></i><span>Seed 2</span></button><button type="button" data-look="long" data-sheet="demo/long_turn.webp?v=aca5cf03" aria-label="Result with seed 3, open it in the live demo"><i></i><span>Seed 3</span></button></div>
+  </div>
 </section>
 
 <section class="sec clips" id="clips">
   <h2>See it in Blender.</h2>
-  <article class="clip"><div class="txt"><h3>One picture, four hairstyles</h3><p>From the picture to hair you can move. Generation took 81.8 seconds in this clip, with 4 variations and 200 steps. Yours depends on your GPU and settings.</p></div><div class="vid"><video muted playsinline preload="none" poster="media/workflow.jpg?v=e6736795" data-src="media/workflow.mp4?v=91bf9d76" data-from="8.8" width="1920" height="1080" aria-label="One picture, four hairstyles"></video></div></article>
-  <article class="clip"><div class="txt"><h3>Compare before you commit</h3><p>All variations stand next to each other in the same scene. Look at them from every side and keep the one that suits your character.</p></div><div class="vid"><video muted playsinline preload="none" poster="media/variations.jpg?v=d3fa5718" data-src="media/variations.mp4?v=7a2b583d" data-from="19" width="1920" height="1080" aria-label="Compare before you commit"></video></div></article>
-  <article class="clip"><div class="txt"><h3>Hair that follows</h3><p>Move the rig and the strands lag, sway and settle. Strength, Stiffness and Damping set how much.</p></div><div class="vid"><video muted playsinline preload="none" poster="media/physics.jpg?v=de1698e3" data-src="media/physics.mp4?v=7bb22f76" data-from="0" width="1920" height="1080" aria-label="Hair that follows"></video></div></article>
-  <article class="clip"><div class="txt"><h3>Quads you can edit</h3><p>Clean Topology is on by default. It rebuilds the cards from the original card data, so single strands are easy to select and change.</p></div><div class="vid"><video muted playsinline preload="none" poster="media/topology.jpg?v=110421ed" data-src="media/topology.mp4?v=eece0950" data-from="0" width="1920" height="1080" aria-label="Quads you can edit"></video></div></article>
-  <article class="clip"><div class="txt"><h3>Same picture, other shapes</h3><p>Guidance sets how closely the result follows your image. This one was made with 0.01.</p></div><div class="vid"><video muted playsinline preload="none" poster="media/guidance.jpg?v=f2683d4c" data-src="media/guidance.mp4?v=ee6ce8dd" data-from="0" width="1920" height="1080" aria-label="Same picture, other shapes"></video></div></article>
+  <article class="clip"><div class="txt"><h3>One picture, four hairstyles</h3><p>From the picture to hair you can move. Generation took 81.8 seconds in this clip, with 4 variations and 200 steps. Yours depends on your GPU and settings.</p></div><div class="vid"><video muted playsinline preload="none" data-name="workflow" data-len="43" data-poster="media/workflow.jpg?v=42697608" data-src="media/workflow.mp4?v=1e6435c6" data-small="media/workflow_s.mp4?v=5c85106c" width="1920" height="1080" aria-label="One picture, four hairstyles"></video></div>
+    <div class="ctrl"><button type="button" class="pp" aria-label="Play"><svg class="a" width="18" height="18" viewBox="0 0 18 18"><path d="M5 2.5v13L16 9z" fill="currentColor"/></svg><svg class="b" width="18" height="18" viewBox="0 0 18 18"><path d="M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" fill="currentColor"/></svg></button><input type="range" min="0" max="43" step="0.05" value="0" aria-label="Position in the clip"><span class="tm"></span></div>
+    <div class="chips"><button type="button" data-t="0">Settings</button><button type="button" data-t="6">Generate</button><button type="button" data-t="13.6">Four results</button><button type="button" data-t="19.5">Edit</button><button type="button" data-t="27.8">Physics</button></div></article>
+  <article class="clip"><div class="txt"><h3>Compare before you commit</h3><p>All variations stand next to each other in the same scene. Look at them from every side and keep the one that suits your character.</p></div><div class="vid"><video muted playsinline preload="none" data-name="variations" data-len="46" data-poster="media/variations.jpg?v=4d95ddb6" data-src="media/variations.mp4?v=b50e2633" data-small="media/variations_s.mp4?v=cff1054b" width="1920" height="1080" aria-label="Compare before you commit"></video></div>
+    <div class="ctrl"><button type="button" class="pp" aria-label="Play"><svg class="a" width="18" height="18" viewBox="0 0 18 18"><path d="M5 2.5v13L16 9z" fill="currentColor"/></svg><svg class="b" width="18" height="18" viewBox="0 0 18 18"><path d="M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" fill="currentColor"/></svg></button><input type="range" min="0" max="46" step="0.05" value="0" aria-label="Position in the clip"><span class="tm"></span></div>
+    <div class="chips"><button type="button" data-t="0.4">Side by side</button><button type="button" data-t="11.2">Up close</button><button type="button" data-t="19.8">Move it</button><button type="button" data-t="32.6">Next one</button></div></article>
+  <article class="clip"><div class="txt"><h3>Hair that follows</h3><p>Move the rig and the strands lag, sway and settle. Strength, Stiffness and Damping set how much.</p></div><div class="vid"><video muted playsinline preload="none" data-name="physics" data-len="37" data-poster="media/physics.jpg?v=de1698e3" data-src="media/physics.mp4?v=7bb22f76" data-small="media/physics_s.mp4?v=c12c39f8" width="1920" height="1080" aria-label="Hair that follows"></video></div>
+    <div class="ctrl"><button type="button" class="pp" aria-label="Play"><svg class="a" width="18" height="18" viewBox="0 0 18 18"><path d="M5 2.5v13L16 9z" fill="currentColor"/></svg><svg class="b" width="18" height="18" viewBox="0 0 18 18"><path d="M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" fill="currentColor"/></svg></button><input type="range" min="0" max="37" step="0.05" value="0" aria-label="Position in the clip"><span class="tm"></span></div>
+    <div class="chips"><button type="button" data-t="0">Move it</button><button type="button" data-t="9">Less stiffness</button><button type="button" data-t="13">More stiffness</button><button type="button" data-t="20">Damping</button></div></article>
+  <article class="clip"><div class="txt"><h3>Quads you can edit</h3><p>Clean Topology is on by default. It rebuilds the cards from the original card data, so single strands are easy to select and change.</p></div><div class="vid"><video muted playsinline preload="none" data-name="topology" data-len="24" data-poster="media/topology.jpg?v=110421ed" data-src="media/topology.mp4?v=eece0950" data-small="media/topology_s.mp4?v=eb1f21c7" width="1920" height="1080" aria-label="Quads you can edit"></video></div>
+    <div class="ctrl"><button type="button" class="pp" aria-label="Play"><svg class="a" width="18" height="18" viewBox="0 0 18 18"><path d="M5 2.5v13L16 9z" fill="currentColor"/></svg><svg class="b" width="18" height="18" viewBox="0 0 18 18"><path d="M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" fill="currentColor"/></svg></button><input type="range" min="0" max="24" step="0.05" value="0" aria-label="Position in the clip"><span class="tm"></span></div>
+    <div class="chips"><button type="button" data-t="2.4">Quads</button><button type="button" data-t="8.6">Up close</button><button type="button" data-t="12.6">Select strands</button><button type="button" data-t="16.8">Result</button></div></article>
+  <article class="clip"><div class="txt"><h3>Same picture, other shapes</h3><p>Guidance sets how closely the result follows your image. This one was made with 0.01.</p></div><div class="vid"><video muted playsinline preload="none" data-name="guidance" data-len="32" data-poster="media/guidance.jpg?v=f2683d4c" data-src="media/guidance.mp4?v=ee6ce8dd" data-small="media/guidance_s.mp4?v=52869c74" width="1920" height="1080" aria-label="Same picture, other shapes"></video></div>
+    <div class="ctrl"><button type="button" class="pp" aria-label="Play"><svg class="a" width="18" height="18" viewBox="0 0 18 18"><path d="M5 2.5v13L16 9z" fill="currentColor"/></svg><svg class="b" width="18" height="18" viewBox="0 0 18 18"><path d="M4 3h3.6v12H4zM10.4 3H14v12h-3.6z" fill="currentColor"/></svg></button><input type="range" min="0" max="32" step="0.05" value="0" aria-label="Position in the clip"><span class="tm"></span></div>
+    <div class="chips"><button type="button" data-t="0">Results</button><button type="button" data-t="3.4">From behind</button><button type="button" data-t="8.6">Compare</button><button type="button" data-t="15">Move them</button></div></article>
 </section>
 
 <section class="sec" id="settings">
   <h2>A short panel.</h2>
   <p class="lead">Everything sits in one tab in the sidebar of the 3D Viewport.</p>
   <dl class="set">
-    <div><dt>Quality</dt><dd>More steps take longer and can change the result.</dd></div>
-    <div><dt>Variations</dt><dd>One to four hairstyles from the same image.</dd></div>
-    <div><dt>Seed</dt><dd>Change it to get another hairstyle from the same image.</dd></div>
-    <div><dt>Guidance</dt><dd>How strongly the result follows your image.</dd></div>
-    <div><dt>With Rig?</dt><dd>Adds bones and weights to every hairstyle.</dd></div>
-    <div><dt>Clean Topology</dt><dd>Clean quads instead of the raw result.</dd></div>
-    <div><dt>Hair Physics</dt><dd>Strength, Stiffness and Damping. Add or remove it at any time.</dd></div>
+    <div><dt>Quality</dt><dd>More steps take longer and can change the result.</dd><button type="button" class="see" data-clip="workflow" data-t="2" aria-label="See Quality">See it</button></div>
+    <div><dt>Variations</dt><dd>One to four hairstyles from the same image.</dd><button type="button" class="see" data-go="four" aria-label="See Variations">See it</button></div>
+    <div><dt>Seed</dt><dd>Change it to get another hairstyle from the same image.</dd><button type="button" class="see" data-go="four" aria-label="See Seed">See it</button></div>
+    <div><dt>Guidance</dt><dd>How strongly the result follows your image.</dd><button type="button" class="see" data-clip="guidance" data-t="3.4" aria-label="See Guidance">See it</button></div>
+    <div><dt>With Rig?</dt><dd>Adds bones and weights to every hairstyle.</dd><button type="button" class="see" data-clip="physics" data-t="0" aria-label="See With Rig?">See it</button></div>
+    <div><dt>Clean Topology</dt><dd>Clean quads instead of the raw result.</dd><button type="button" class="see" data-clip="topology" data-t="2.4" aria-label="See Clean Topology">See it</button></div>
+    <div><dt>Hair Physics</dt><dd>Strength, Stiffness and Damping. Add or remove it at any time.</dd><button type="button" class="see" data-demo="wavy" aria-label="See Hair Physics">See it</button></div>
     <div><dt>Add Subdivision</dt><dd>Smoother cards, with separate viewport and render levels.</dd></div>
   </dl>
 </section>
@@ -218,7 +246,7 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 <section class="sec" id="need">
   <h2>Check this before you buy.</h2>
   <div class="need">
-    <div><h3>Your PC</h3><ul><li>Windows x64 with a 64 bit processor</li><li>NVIDIA GPU with CUDA and at least 8 GB VRAM</li><li>Blender, tested in 5.2.3</li><li>5.7 GB download in two parts, plus space for the installed runtime and models</li></ul></div>
+    <div><h3>Your PC</h3><ul id="req"><li data-c="os">Windows x64 with a 64 bit processor</li><li data-c="gpu">NVIDIA GPU with CUDA and at least 8 GB VRAM</li><li data-c="bl">Blender, tested in 5.2.3</li><li data-c="disk">5.7 GB download in two parts, plus space for the installed runtime and models</li></ul><button type="button" class="btn sm ghost2" id="pc">Check this PC</button><p class="pcs" id="pcs" role="status" hidden></p></div>
     <div><h3>Two models you download yourself</h3><p>SAM 3 and DINOv3 are free, but Meta gives them out on Hugging Face only after you ask for access with your own account.</p><p>Wait for the approval, download both files and select them in the addon preferences. After that everything is installed and runs offline.</p></div>
   </div>
   <p class="warn"><b>What you get is hair without color.</b> The colors on this page were added afterwards. Parts of the hair that the image does not show can differ from what you expect.</p>
@@ -243,6 +271,7 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
 
 <section class="sec price" id="price">
   <canvas class="strands" data-full aria-hidden="true"></canvas>
+  <button type="button" class="ihl big" data-id="big" aria-label="Turn the logo: picture or hair"></button>
   <div class="tag"><h2>Image to Hair</h2><p>The full addon, one payment, with updates and support.</p></div>
   <p class="sum"><s data-o="old">$16</s><b data-o="new">$9.60</b><span data-o="with">with the 40% Off coupon</span></p>
   <p class="ctas"><a class="btn" href="https://superhivemarket.com/products/imagetohair" target="_top">Get Image to Hair<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="of-btn" href="https://superhivemarket.com/products/imagetohair" target="_top"><span class="of-disc" data-o="disc">40% Off</span><span class="of-lab">Coupon</span><span class="of-code" data-o="code">mr3dxmas40</span><span class="of-cp">Copy</span></a></p>
@@ -253,12 +282,38 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
   <p><a href="https://superhivemarket.com/products/imagetohair/versions" target="_top">v1.0.0</a> The first public release: stylized hair cards from one image, as a Blender extension with a separate package for the models and dependencies.</p>
 </section>
 </main>
-<script>(function () {
+<script>/* The Image to Hair mark. An image icon is a frame, a sun and mountains. Turned around, the mountains are hanging locks and the sun is a hair bun.
+   lockup(s): s.m 0 = hair, 1 = picture; s.t = sideways push of every tip. Used by the page and by logo_files.mjs */
+var IH = {
+  /* locks: root from, root to, tip x, tip y, how much it swings. Back to front */
+  L: [[56, 92, 73, 69, .9], [6, 42, 25, 74, 1], [30, 68, 44, 60, .8]],
+  /* turning into a picture the locks are pulled up, then they grow from the floor as mountains */
+  path: function (l, t, m) {
+    var up = m < .5, k = Math.abs(1 - 2 * m), y = function (v) { var w = 8 + (v - 8) * k; return (up ? w : 99 - w * .92).toFixed(2); }, dx = up ? t * l[4] * k : 0, n = function (v) { return v.toFixed(2); }, tx = l[2] + dx, ty = l[3];
+    return "M" + l[0] + " " + y(8) + "C" + n(l[0] + dx * .1) + " " + y(34) + " " + n(tx - 9 - dx * .35) + " " + y(ty - 17) + " " + n(tx) + " " + y(ty) + "C" + n(tx + 3 - dx * .3) + " " + y(ty - 15) + " " + n(l[1] - 1 + dx * .1) + " " + y(38) + " " + l[1] + " " + y(8) + "Z";
+  },
+  /* the long lock that leaves the frame */
+  side: function (t, m) { var k = Math.max(0, 1 - m * 2.2), x = function (v, w) { return (v + t * w * k).toFixed(2); }, y = function (v) { return (24 + (v - 24) * k).toFixed(2); }; if (k < .04) return "M0 0"; return "M69 20C" + x(68, .1) + " " + y(44) + " " + x(77, .5) + " " + y(70) + " " + x(93, 1.25) + " " + y(97) + "C" + x(94, .7) + " " + y(74) + " " + x(94, .25) + " " + y(46) + " 88 20Z"; },
+  bun: function (m) { var k = Math.max(0, Math.min(1, 1 - m)); k = k * k * (3 - 2 * k); return [58 + 20 * k, 42 - 23 * k, 8 + 6.5 * k]; },
+  svg: function (id, hair, line) {
+    return '<svg class="ih" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="' + id + '"><rect x="13" y="19" width="68" height="68" rx="17"/></clipPath></defs><g clip-path="url(#' + id + ')"><rect class="ih-bg" x="13" y="19" width="68" height="68" fill="#10152a"/>' +
+      IH.L.map(function (l) { return '<path class="ih-l" fill="' + hair + '" stroke="#10152a" stroke-width="3.4" stroke-linejoin="round" d="' + IH.path(l, 0, 0) + '"/>'; }).join("") + '</g><rect class="ih-f" x="13" y="19" width="68" height="68" rx="17" fill="none" stroke="' + line + '" stroke-width="8"/>' +
+      '<path class="ih-s" fill="' + hair + '" stroke="#030511" stroke-width="4" paint-order="stroke" d="' + IH.side(0, 0) + '"/><circle class="ih-b" cx="78" cy="19" r="14.5" fill="' + hair + '" stroke="#030511" stroke-width="5" paint-order="stroke"/></svg>';
+  }
+};
+(function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); }, all = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); }, root = document.documentElement;
   var framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
   if (framed) root.classList.add("is-embedded");
-  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, net = navigator.connection || {};
+  /* weak PC: few cores, little memory or a data saver. Later also when the page itself turns out to be slow */
+  var lite = net.saveData === true || navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2; function light() { if (lite && root.classList.contains("lite")) return; lite = true; root.classList.add("lite"); dispatchEvent(new Event("ih-lite")); } if (lite) light();
+  var soon = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 200); }, loaded = function (f) { if (document.readyState === "complete") soon(f); else addEventListener("load", function () { soon(f); }); };
+  var near = function (el, margin, f) { if (!("IntersectionObserver" in window)) return f(); new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); f(); } }, { rootMargin: margin + "px" }).observe(el); };
+  /* the hair color of the page */
+  var HAIR = { soft: "#ff93c2", buns: "#ff93c2", wavy: "#58b0ff", short: "#ffcb52", bows: "#c79bff", long: "#ff8d61", wings: "#8fa2ff" }, color = "#ff93c2";
+  function paint(c, stay) { if (stay) color = c; root.style.setProperty("--hair", c); dispatchEvent(new Event("ih-dye")); }
   var keep = function (k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }, read = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
   /* In the Superhive listing a click reloads the product page through its own link, then this page goes on where the visitor wanted to go.
      Opened on its own, or with plain links, there is nothing to reload: go there at once. */
@@ -274,50 +329,107 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
   }
 
   /* ---------- the live demo ---------- */
-  var play = $("#play"), live = $("#liveBtn"), say = $("#gateS"), open = false, busy = false, OPEN = 5 * 60 * 1000;
-  function start(focus) {
-    if (busy || open) return; busy = true; say.textContent = "Loading the demo"; var h = document.createElement("div"); h.className = "demo"; play.append(h);
-    import("./demo/viewer.js?v=103bde64").then(function (m) { return m.start(h, { calm: calm, root: root }); }).then(function () {
-      open = true; busy = false; play.classList.remove("locked"); requestAnimationFrame(function () { h.classList.add("on"); }); if (focus) $(".stage", h).focus({ preventScroll: true });
+  var play = $("#play"), live = $("#liveBtn"), say = $("#gateS"), demo = null, busy = false, OPEN = 5 * 60 * 1000, want = read("ih_look"); keep("ih_look", null);
+  function start(focus, look) {
+    if (demo) { if (look) demo.pick(look); return; } want = look || want; if (busy) return; busy = true; say.textContent = "Loading the demo"; var h = document.createElement("div"); h.className = "demo"; play.append(h);
+    import("./demo/viewer.js?v=1f0e1c8e").then(function (m) { return m.start(h, { calm: calm, lite: lite, look: want, paint: paint, light: light }); }).then(function (d) {
+      demo = d; busy = false; play.classList.remove("locked"); requestAnimationFrame(function () { h.classList.add("on"); }); if (focus) $(".stage", h).focus({ preventScroll: true });
     }).catch(function () { busy = false; h.remove(); keep("ih_demo_open", null); say.textContent = "This browser can’t show the demo. The clips below show the addon"; });
   }
   live.addEventListener("click", function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; if (reloads(live)) { keep("ih_demo_open", String(Date.now())); keep("ih_jump", "try"); return; } e.preventDefault(); start(true); });
   var since = Date.now() - (+read("ih_demo_open") || 0); if (since >= 0 && since < OPEN) start(false); else keep("ih_demo_open", null);
 
+  /* the six hairstyles in the tall clips are the ones of the demo: they color the page and turn faster under the pointer, a click opens them */
+  all(".hs").forEach(function (a) {
+    var k = a.dataset.look, v = $("video", a.parentNode), enter = function () { paint(HAIR[k]); v.playbackRate = 2.6; }, leave = function () { paint(color); v.playbackRate = 1; };
+    a.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") enter(); }); a.addEventListener("pointerleave", leave); a.addEventListener("focus", function () { if (a.matches(":focus-visible")) enter(); }); a.addEventListener("blur", leave);
+    a.addEventListener("click", function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; if (!demo && reloads(a)) { keep("ih_demo_open", String(Date.now())); keep("ih_look", k); keep("ih_jump", "try"); return; } e.preventDefault(); start(false, k); glide("try"); });
+  });
+
+  /* one image, four results: real hair, photographed from 24 sides */
+  (function () {
+    var box = $("#four"), R = all(".res button", box), x = $("input", box), out = $("output", box);
+    near(box, 500, function () { R.forEach(function (b, i) { setTimeout(function () { var m = new Image(); m.src = b.dataset.sheet; (m.decode ? m.decode() : Promise.resolve()).catch(function () {}).then(function () { $("i", b).style.backgroundImage = "url(" + b.dataset.sheet + ")"; }); }, i * 120); }); });
+    function face(b, n) { n = ((n % 24) + 24) % 24; b._n = n; $("i", b).style.backgroundPosition = (n % 6) * 20 + "% " + Math.floor(n / 6) * 100 / 3 + "%"; }
+    R.forEach(function (b) {
+      var down = null, moved = false; face(b, 0); b.addEventListener("pointermove", function (e) { var r = b.getBoundingClientRect(); if (e.pointerType === "touch" && down === null) return; var n = Math.round((e.clientX - r.left) / r.width * 24) - 12; if (n !== b._n) { face(b, n); moved = true; } });
+      b.addEventListener("pointerdown", function (e) { down = e.clientX; moved = false; }); addEventListener("pointerup", function () { down = null; }); b.addEventListener("pointerleave", function () { face(b, 0); });
+      b.addEventListener("click", function () { start(false, b.dataset.look); glide("try"); });
+    });
+    x.addEventListener("input", function () { out.textContent = x.value; R.forEach(function (b, i) { var off = i >= +x.value; b.classList.toggle("off", off); b.tabIndex = off ? -1 : 0; }); });
+  })();
+
   /* ---------- clips ----------
      The hero clips play while they are on screen. Of the big clips only the one that is seen best plays, the others are not even loaded.
-     data-from: a clip starts and repeats where there is something to see. */
+     Every clip has a bar to drag through, pause, and buttons for its moments. Small screens and weak PCs get the small files. */
   function run(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-  all("video").forEach(function (v) {
-    v.muted = true; var from = +v.dataset.from || 0;
-    var skip = function () { if (v.currentTime < from) v.currentTime = from; }; if (from) { v.addEventListener("loadedmetadata", skip); if (v.readyState) skip(); }
-    if (!v.loop) v.addEventListener("ended", function () { v.currentTime = from; run(v); });
-    if (calm) { v.controls = true; if (v.dataset.src) v.src = v.dataset.src; }
+  var clips = {}, pick = function () {}, aim = 0;   // aim: until then a jump is on its way and the clips it passes stay quiet
+  function load(v) { if (v.getAttribute("src")) return; var w = v.clientWidth * Math.min(2, devicePixelRatio || 1); v.src = lite || w <= 1500 ? v.dataset.small : v.dataset.src; }
+  all(".hero video").forEach(function (v) { v.muted = true; if (calm) v.controls = true; });
+  all(".clip").forEach(function (c) {
+    var v = $("video", c), bar = $(".ctrl input", c), pp = $(".pp", c), tm = $(".tm", c), chips = all(".chips button", c), drag = false, next = null, me = clips[v.dataset.name] = { v: v, held: calm, go: go };
+    v.muted = true; near(v, 900, function () { v.poster = v.dataset.poster; });
+    function say(t) { var f = function (x) { x = Math.floor(x || 0); return Math.floor(x / 60) + ":" + ("0" + x % 60).slice(-2); }; tm.textContent = f(t) + " / " + f(v.duration || +v.dataset.len); var on = -1; chips.forEach(function (b, i) { if (t >= +b.dataset.t - .15) on = i; }); chips.forEach(function (b, i) { b.setAttribute("aria-current", i === on); }); }
+    function seek(t) { if (v.readyState < 1) { next = t; load(v); return; } if (v.seeking) { next = t; return; } next = null; v.currentTime = t; }
+    function go(t, show) { me.held = false; seek(t); say(t); bar.value = t; if (show) { aim = Date.now() + 1300; setTimeout(function () { pick(); }, 1350); } if (show) c.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); if (calm) { me.held = false; } pick(me); run(v); }
+    v.addEventListener("loadedmetadata", function () { bar.max = v.duration; if (next !== null) seek(next); say(v.currentTime); }); v.addEventListener("seeked", function () { if (next !== null) seek(next); });
+    v.addEventListener("timeupdate", function () { if (!drag) bar.value = v.currentTime; say(drag ? +bar.value : v.currentTime); }); v.addEventListener("ended", function () { v.currentTime = 0; run(v); });
+    v.addEventListener("play", function () { c.classList.add("playing"); pp.setAttribute("aria-label", "Pause"); }); v.addEventListener("pause", function () { c.classList.remove("playing"); pp.setAttribute("aria-label", "Play"); });
+    function toggle() { if (v.paused) { me.held = false; load(v); pick(me); run(v); } else { me.held = true; v.pause(); } } pp.addEventListener("click", toggle); v.addEventListener("click", toggle);
+    bar.addEventListener("pointerdown", function () { drag = true; load(v); }); bar.addEventListener("change", function () { drag = false; }); bar.addEventListener("input", function () { seek(+bar.value); say(+bar.value); });
+    chips.forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.t); }); }); v.addEventListener("error", function () { if (v.getAttribute("src")) c.hidden = true; }); say(0);
   });
   if (!calm && "IntersectionObserver" in window) {
     var top = new Map(), seen = new Map(), cur = null;
     var tio = new IntersectionObserver(function (es) { es.forEach(function (e) { top.set(e.target, e.isIntersecting); if (e.isIntersecting && !document.hidden) run(e.target); else e.target.pause(); }); }, { threshold: .08 });
     all(".hero video").forEach(function (v) { tio.observe(v); });
-    var pick = function () {
-      var best = null, m = .35; if (!document.hidden) seen.forEach(function (r, v) { if (r > m + (v === cur ? -.08 : .001)) { m = r; best = v; } });
-      if (best === cur) return; if (cur) cur.pause(); cur = best; if (cur) { if (!cur.src) cur.src = cur.dataset.src; run(cur); }
+    pick = function (force) {
+      if (!force && !document.hidden && Date.now() < aim) return;
+      // a clip that is left before its first picture came goes back to its poster, else it stays black
+      var best = force || null, m = .35; if (!force && !document.hidden) seen.forEach(function (r, c) { if (r > m + (c === cur ? -.08 : .001)) { m = r; best = c; } });
+      if (best === cur) return; if (cur) { cur.v.pause(); if (cur.v.readyState < 2) { cur.v.removeAttribute("src"); cur.v.load(); } } cur = best; if (cur && !cur.held) { load(cur.v); run(cur.v); }
     };
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen.set(e.target, e.intersectionRatio); }); pick(); }, { threshold: [0, .2, .35, .5, .65, .8, .95, 1] });
-    all(".vid video").forEach(function (v) { v.addEventListener("error", function () { v.closest(".clip").hidden = true; }); io.observe(v); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen.set(clips[e.target.dataset.name], e.intersectionRatio); }); pick(); }, { threshold: [0, .2, .35, .5, .65, .8, .95, 1] });
+    all(".vid video").forEach(function (v) { io.observe(v); });
     document.addEventListener("visibilitychange", function () { pick(); top.forEach(function (on, v) { if (document.hidden) v.pause(); else if (on) run(v); }); });
   }
+  all("[data-clip]").forEach(function (b) { b.addEventListener("click", function () { clips[b.dataset.clip].go(+b.dataset.t, true); }); });
+  all("[data-go]").forEach(function (b) { b.addEventListener("click", function () { var t = document.getElementById(b.dataset.go); t.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); }); });
+  all("[data-demo]").forEach(function (b) { b.addEventListener("click", function () { start(false, b.dataset.demo); glide("try"); }); });
+
+  /* ---------- does this PC fit? Only looks at what the browser says, nothing is sent anywhere ---------- */
+  $("#pc").addEventListener("click", function () {
+    var n = navigator, u = n.userAgentData, os = (u && u.platform) || n.platform || "", win = /win/i.test(os), phone = (u && u.mobile) || /android|iphone|ipad/i.test(n.userAgent), card = ""; try { var g = document.createElement("canvas").getContext("webgl"), x = g.getExtension("WEBGL_debug_renderer_info"); card = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension("WEBGL_lose_context").loseContext(); } catch (e) {}
+    var m = card.match(/ANGLE \([^,]*, *(.*?)(?: \(0x| Direct3D| OpenGL|,|\)$)/), name = (m ? m[1] : card).replace(/[-\u2013]/g, " ").trim(), nv = /nvidia|geforce|quadro|rtx|gtx/i.test(card), soft = /swiftshader|basic render|llvmpipe/i.test(card), set = function (c, ok) { var e = $('#req [data-c="' + c + '"]'); e.classList.remove("yes", "no"); if (ok !== null) e.classList.add(ok ? "yes" : "no"); }, p = $("#pcs"), t;
+    set("os", win && !phone); set("gpu", nv ? true : soft || !name ? null : false);
+    if (phone || !win) t = "This is not a Windows PC. Image to Hair needs Windows x64 with an NVIDIA card."; else if (nv) t = "Windows and " + name + ": that fits. One thing a browser can’t see is the VRAM. Open the Task Manager, Performance, GPU and check that it has 8 GB or more."; else if (soft || !name) t = "Windows fits. Your browser doesn’t tell which graphics card you have. Open the Task Manager, Performance, GPU: it has to be NVIDIA with 8 GB or more."; else t = "Windows fits, but this browser runs on " + name + ". If the PC has a second card from NVIDIA with 8 GB or more, that one counts. Look in the Task Manager, Performance, GPU.";
+    p.textContent = t; p.hidden = false;
+  });
+
+  /* ---------- the logo: a picture that is a hairstyle. Its locks swing with the pointer. The big one turns into a picture and back ---------- */
+  all(".ihl").forEach(function (box) {
+    box.innerHTML = IH.svg("ih" + box.dataset.id, color, "#f6f4fb"); var L = all(".ih-l", box), side = $(".ih-s", box), bun = $(".ih-b", box), big = box.classList.contains("big"), T = [0, 0, 0, 0], V = [0, 0, 0, 0], m = 0, goal = 0, raf = 0, was = 0, lx = null, n = 0, DYE = ["#ff93c2", "#58b0ff", "#ffcb52", "#c79bff", "#ff8d61"];
+    function draw() { L.forEach(function (p, i) { p.setAttribute("d", IH.path(IH.L[i], T[i], m)); }); side.setAttribute("d", IH.side(T[3], m)); var b = IH.bun(m); bun.setAttribute("cx", (b[0] + T[3] * .05).toFixed(2)); bun.setAttribute("cy", b[1].toFixed(2)); bun.setAttribute("r", b[2].toFixed(2)); }
+    function step(t) { raf = 0; var h = Math.min(.034, (t - (was || t - 16)) / 1000), busy = false; was = t; for (var i = 0; i < 4; i++) { var k = [95, 120, 105, 62][i]; for (var j = 0; j < 2; j++) { V[i] += (-T[i] * k - V[i] * 4.2) * h / 2; T[i] += V[i] * h / 2; } T[i] = Math.max(-17, Math.min(17, T[i])); if (Math.abs(T[i]) + Math.abs(V[i]) * .1 > .06) busy = true; }
+      if (m !== goal) { m = goal > m ? Math.min(goal, m + h * 2.1) : Math.max(goal, m - h * 2.1); busy = true; } if (!busy) { T = [0, 0, 0, 0]; V = [0, 0, 0, 0]; was = 0; } draw(); if (busy) wake(); }
+    function wake() { if (!raf) raf = requestAnimationFrame(step); } function push(v) { if (calm) return; V = V.map(function (x, i) { return Math.max(-260, Math.min(260, x - v * [1, .85, .95, 1.25][i])); }); wake(); }
+    var zone = big ? box : box.parentNode; zone.addEventListener("pointermove", function (e) { if (lx !== null) push((e.clientX - lx) * (big ? 5 : 9)); lx = e.clientX; }); zone.addEventListener("pointerleave", function () { lx = null; });
+    if (big) box.addEventListener("click", function () { if (goal === 0) goal = 1; else { goal = 0; n = (n + 1) % DYE.length; if (demo) demo.dye(DYE[n]); else paint(DYE[n], true); setTimeout(function () { push(60); }, 380); } if (calm) { m = goal; draw(); } else wake(); });
+    else if (!calm) loaded(function () { push(-70); });
+    box._l = { idle: function () { return !raf; }, m: function () { return m; }, T: function () { return T; } };
+  });
 
   /* ---------- hanging strands behind two sections: they follow the pointer and the scrolling, then come to rest.
      At most 30 pictures a second, only while they move and are on screen. ---------- */
   all(".strands").forEach(function (cv) {
-    var g = cv.getContext("2d"), full = "full" in cv.dataset, W = 0, H = 0, D = 1, L = [], on = false, raf = 0, last = 0, px = -1e4, py = 0, pv = 0, sy = scrollY, kick = 0, ink = "", seed = 7;
+    var g = cv.getContext("2d"), full = "full" in cv.dataset, W = 0, H = 0, D = 1, L = [], on = false, old = false, raf = 0, last = 0, px = -1e4, py = 0, pv = 0, sy = scrollY, kick = 0, ink = "", seed = 7;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     function size() {
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; D = Math.min(1.5, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; L = []; seed = 7;
       /* locks of hair: wide at the top, closing to a tip. They hang on the right, or on both sides, where no text stands */
       var n = Math.round(Math.max(5, W / (full ? 46 : 62))), T = full ? (W < 700 ? .76 : .7) : W < 700 ? .6 : .46;
       for (var i = 0; i < n; i++) { var u = (i + .5 + (rnd() - .5) * .5) / n, e = full ? Math.abs(u - .5) * 2 : Math.max(0, (u - .5) * 2); if (e < T) { rnd(); rnd(); continue; } var k = (e - T) / (1 - T), side = u < .5 ? 1 : -1;
-        L.push({ x: u * W, l: Math.min(H, W < 700 ? 300 : 760) * (.2 + .62 * Math.pow(k, .8) + rnd() * .12), c: side * (30 + rnd() * 60), w: 26 + rnd() * 34, a: .16 + .5 * k, k: 22 + rnd() * 20, p: 0, v: 0, q: 0, r: 0 }); } draw();
+        L.push({ x: u * W, l: Math.min(H, W < 700 ? 300 : full ? 760 : 430) * (.2 + .62 * Math.pow(k, .8) + rnd() * .12), c: side * (30 + rnd() * 60), w: 26 + rnd() * 34, a: .16 + .5 * k, k: 22 + rnd() * 20, p: 0, v: 0, q: 0, r: 0 }); } draw();
     }
     function draw() {
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); ink = getComputedStyle(root).getPropertyValue("--hair").trim() || "#ff93c2"; g.lineCap = "round";
@@ -333,13 +445,13 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
       L.forEach(function (s) { var d = s.x - px, near = Math.exp(-d * d / 9000) * (py < s.l + 60 ? 1 : 0), goal = near * (pv * 2.4 + (d > 0 ? 1 : -1) * 26) + kick * (s.l / H) * (.6 + s.w * .3); for (var j = 0; j < 2; j++) { s.v += ((goal - s.p) * s.k - s.v * 3.4) * h / 2; s.p += s.v * h / 2; s.r += ((s.p * 1.5 - s.q) * s.k * .6 - s.r * 2.6) * h / 2; s.q += s.r * h / 2; } if (Math.abs(s.v) + Math.abs(s.r) > .6) busy = true; });
       pv *= .8; kick *= .82; draw(); if (busy || Math.abs(pv) > .2 || Math.abs(kick) > .3) raf = requestAnimationFrame(step); else last = 0;
     }
-    function wake() { if (on && !raf && !calm) raf = requestAnimationFrame(step); }
-    if (window.ResizeObserver) new ResizeObserver(size).observe(cv); size();
-    if (!calm && "IntersectionObserver" in window) { new IntersectionObserver(function (e) { var was = on; on = e[e.length - 1].isIntersecting; if (on && !was) { kick = 60; wake(); } }).observe(cv);
+    function wake() { if (on && !raf && !calm && !lite && W) raf = requestAnimationFrame(step); }
+    near(cv, 300, function () { if (window.ResizeObserver) new ResizeObserver(size).observe(cv); size(); });
+    if (!calm && "IntersectionObserver" in window) { new IntersectionObserver(function (e) { var was = on; on = e[e.length - 1].isIntersecting; if (on && old && W) { old = false; draw(); } if (on && !was) { kick = 60; wake(); } }).observe(cv);
       cv.parentNode.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; var r = cv.getBoundingClientRect(), x = e.clientX - r.left; pv = Math.max(-34, Math.min(34, pv + (px > -1e3 ? (x - px) * .5 : 0))); px = x; py = e.clientY - r.top; wake(); }, { passive: true });
       cv.parentNode.addEventListener("pointerleave", function () { px = -1e4; wake(); });
       addEventListener("scroll", function () { kick += Math.max(-12, Math.min(12, (scrollY - sy) * .12)); sy = scrollY; wake(); }, { passive: true }); }
-    cv._s = { idle: function () { return !raf; } }; addEventListener("ih-dye", function () { draw(); });
+    cv._s = { idle: function () { return !raf; } }; addEventListener("ih-dye", function () { if (on && W) draw(); else old = true; });
   });
 
   /* ---------- the offer: one click copies the code, shows it, then opens the store in the same tab.
@@ -374,6 +486,13 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
     });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("go", e.isIntersecting); }); }).observe($("#offer"));
   })();
+
+  /* the moving girl (1 MB) comes after the page has loaded, until then her first picture is shown. Weak PCs keep a still */
+  loaded(function () { var g = $("#girl"); if (calm) return; if (lite) return; var i = new Image(); i.onload = function () { if (!lite) g.src = i.src; }; i.src = g.dataset.anim; });
+  /* no graphics card at work: light mode at once. Asked this way the page does not stand still (opening WebGL for it took up to half a second) */
+  if (!lite && navigator.gpu) loaded(function () { navigator.gpu.requestAdapter().then(function (a) { if (!a || a.isFallbackAdapter || (a.info && a.info.isFallbackAdapter)) light(); }).catch(function () {}); });
+  /* really slow? Look at 40 pictures in a row a moment after loading, then switch the extras off */
+  if (!lite && !calm) loaded(function () { setTimeout(function () { if (document.hidden) return; var n = 0, t0 = 0, f = function (t) { if (!t0) t0 = t; if (++n < 41) return requestAnimationFrame(f); if ((t - t0) / 40 > 42) light(); }; requestAnimationFrame(f); }, 1200); });
 })();
 </script>
 <script id="link-rest">
@@ -381,7 +500,7 @@ h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spaci
    button for 10 minutes. Links to other products stay. Buttons that also do something here (demo, coupon, quick links) keep
    doing it. The time is kept in localStorage, because the click reloads the store page and this page with it. */
 (function () {
-  var OWN = "/products/imagetohair", NAV = "", ACT = ".of-btn,#liveBtn", WAIT = 6e5, KEY = "mr3d_link_rest:" + OWN, ATTRS = ["href", "data-href", "data-ref"], until = 0, timer = 0;
+  var OWN = "/products/imagetohair", NAV = "", ACT = ".of-btn,#liveBtn,.hs", WAIT = 6e5, KEY = "mr3d_link_rest:" + OWN, ATTRS = ["href", "data-href", "data-ref"], until = 0, timer = 0;
   function own(v) { try { var u = new URL(v, location.href), p = u.pathname; return /(^|\.)(superhivemarket|blendermarket)\.com$/.test(u.hostname) && (p === OWN || p.indexOf(OWN + "/") === 0); } catch (e) { return false; } }
   function read() { try { until = +localStorage.getItem(KEY) || 0; } catch (e) {} if (until > Date.now() + WAIT) until = 0; }
   function target(a) { var id = a.getAttribute("data-sec") || a.getAttribute("data-section") || ((a.getAttribute("data-rest-href") || "").split("#")[1] || ""); return id ? document.getElementById(id) : null; }
