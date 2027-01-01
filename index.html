@@ -26,7 +26,10 @@ h1,h2{font-weight:820;letter-spacing:-.04em;line-height:1.02;text-wrap:balance}h
 h2{font-size:clamp(36px,6vw,62px)}h3{font-size:21px;font-weight:720;letter-spacing:-.02em;line-height:1.2}
 .lead{max-width:56ch;margin-top:16px;color:var(--dim);font-size:clamp(17px,2.2vw,19px);text-wrap:pretty}
 /* top */
-.bar{display:flex;align-items:center;gap:10px;padding:16px 0 10px}.bar a{text-decoration:none}
+.bar{--out:12px;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;width:min(var(--w) + 2*var(--out),100% - 2*(var(--pad) - var(--out)));margin-top:12px;margin-bottom:6px;padding:10px var(--out);border-radius:22px}.bar a{text-decoration:none}
+/* the outline: two lights run around behind the bar, a cover leaves only the edge of them. Moved with transform only, so nothing is painted again */
+.run{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden;background:#1d2440;pointer-events:none}.run::after{content:"";position:absolute;inset:2px;border-radius:20px;background:rgba(5,8,22,.93)}
+.run i{--c:var(--hair);position:absolute;left:-120px;top:-120px;width:240px;height:240px;background:radial-gradient(closest-side,#fff 0,var(--c) 20%,color-mix(in srgb,var(--c) 22%,transparent) 50%,transparent);will-change:transform}.run i+i{--c:#58b0ff}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:19px;font-weight:780;letter-spacing:-.03em;white-space:nowrap}
 .ver,.faq{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:650;white-space:nowrap;transition:background .2s}.ver span{color:var(--dim);font-weight:500}.ver:hover,.faq:hover{background:var(--card)}
 .faq span{padding:2px 8px;border-radius:6px;background:#ffc24a;color:#231500;font-size:13px;font-weight:720}
@@ -92,7 +95,7 @@ a.tx,a.tx[data-rest],.of-copy,.of-copy[data-rest]{cursor:text;-webkit-tap-highli
 .price{text-align:center}.how,.price{position:relative;isolation:isolate}.strands{position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:100%;translate:-50% 0;pointer-events:none}.price .tag p{margin-top:12px;color:var(--dim)}.sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 18px;margin-top:22px}.sum s{color:var(--dim);font-size:32px;font-weight:600}.sum b{color:var(--hair);font-size:clamp(84px,15vw,136px);font-weight:840;letter-spacing:-.06em;line-height:1.05}.sum span{flex-basis:100%;color:var(--dim)}
 .price .of-btn{min-height:54px;padding:5px 18px;text-decoration:none}
 .log{padding-bottom:72px}.log h2{font-size:28px;letter-spacing:-.03em}.log p{max-width:66ch;margin-top:12px;color:var(--dim)}.log p>a{color:var(--text);font-weight:700}
-@media (max-width:760px){:root{--pad:16px}body{font-size:16px}.bar{flex-wrap:wrap}.ver span{display:none}.ver,.faq{padding:0 4px;font-size:14px;gap:6px}.faq span{padding:2px 6px;font-size:12px}.bar{gap:4px}.brand{font-size:17px;gap:8px}.brand .ihl{width:38px}.bar .btn{display:none}
+@media (max-width:760px){:root{--pad:16px}body{font-size:16px}.bar{--out:10px;flex-wrap:wrap}.ver span{display:none}.ver,.faq{padding:0 4px;font-size:14px;gap:6px}.faq span{padding:2px 6px;font-size:12px}.bar{gap:4px}.brand{font-size:17px;gap:8px}.brand .ihl{width:38px}.bar .btn{display:none}
   .hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 0;margin:44px 0 0}.mid{grid-column:1/-1;order:-1}.strip{width:88%;margin-inline:auto}.hs span{padding:8px 12px}h1{font-size:clamp(46px,14.6vw,84px)}
   .how ol,.set,.need,.clip .txt{grid-template-columns:minmax(0,1fr)}.how li{display:grid;grid-template-columns:56px 1fr}.how li::before{grid-row:1/3;font-size:56px}.how ol{margin-top:32px}
   .help{grid-template-columns:repeat(2,minmax(0,1fr))}.set div{grid-template-columns:104px minmax(0,1fr) auto}.four{grid-template-columns:minmax(0,1fr);padding:20px}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.how li .see{grid-column:2;justify-self:start}.clip+.clip{margin-top:64px}.need>div,.warn{padding:22px}
@@ -150,6 +153,7 @@ a.tx,a.tx[data-rest],.of-copy,.of-copy[data-rest]{cursor:text;-webkit-tap-highli
 </head>
 <body>
 <header class="bar">
+  <span class="run" aria-hidden="true"><i></i><i></i></span>
   <a class="brand" href="https://superhivemarket.com/products/imagetohair?utm_source=ihyt&amp;ref=473&amp;utm_content=intro" target="_top"><span class="ihl" data-id="top"></span>Image to Hair</a>
   <a class="ver" href="https://superhivemarket.com/products/imagetohair/versions?utm_source=ihyt&amp;ref=473&amp;utm_content=whats_new" target="_top"><b>v1.0.0</b><span>Changelog</span></a>
   <a class="faq" href="https://superhivemarket.com/products/imagetohair/faq?utm_source=ihyt&amp;ref=473&amp;utm_content=questions" target="_top">FAQ<span>Must read</span></a>
@@ -356,6 +360,23 @@ var IH = {
       b.addEventListener("click", function () { start(false, b.dataset.look); glide("try"); });
     });
     x.addEventListener("input", function () { out.textContent = x.value; R.forEach(function (b, i) { var off = i >= +x.value; b.classList.toggle("off", off); b.tabIndex = off ? -1 : 0; }); });
+  })();
+
+  /* ---------- the outline of the top bar: two lights, always half a round apart, at the same speed on every side. Faster under the pointer.
+     Rests while the bar is off the screen; weak PCs and "less motion" keep a still outline ---------- */
+  (function () {
+    var bar = $(".bar"), L = all(".run i", bar), A = [], on = true, fast = false, size = "";
+    function place() {
+      var w = bar.offsetWidth, h = bar.offsetHeight, still = calm || lite || !L[0].animate, key = w + "x" + h + still; if (key === size || !w) return; size = key;
+      var at = A[0] ? A[0].effect.getComputedTiming().progress || 0 : 0, all4 = 2 * (w + h), P = [[0, 0, 0], [w / all4, w, 0], [.5, w, h], [(2 * w + h) / all4, 0, h], [1, 0, 0]], T = all4 / 260 * 1000; A.forEach(function (a) { a.cancel(); });
+      A = []; L.forEach(function (i, n) { i.style.transform = n ? "translate(" + w + "px," + h + "px)" : "none"; if (still) return;
+        var a = i.animate(P.map(function (p) { return { offset: p[0], transform: "translate(" + p[1] + "px," + p[2] + "px)" }; }), { duration: T, iterations: Infinity }); a.currentTime = T * ((at + n / 2) % 1); A.push(a); }); go();
+    }
+    function go() { A.forEach(function (a) { a.playbackRate = fast ? 2.6 : 1; if (on) a.play(); else a.pause(); }); }
+    bar.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") { fast = true; go(); } }); bar.addEventListener("pointerleave", function () { fast = false; go(); });
+    if (window.ResizeObserver) new ResizeObserver(place).observe(bar); else addEventListener("resize", place); addEventListener("ih-lite", place); place();
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { on = e[e.length - 1].isIntersecting; go(); }).observe(bar);
+    bar._run = function () { return A; };
   })();
 
   /* ---------- clips ----------
